@@ -216,3 +216,57 @@ du rendu est le seul point qui ne se corrige pas avec de la publicité.
 | **Total pour être en ligne et encaisser** | **≈ 40 € le premier mois** |
 
 Et le seuil de rentabilité reste à **1 abonné Creator**.
+
+
+---
+
+# État final du site (6 décembre 2026) — ce qui est fait, ce qui manque
+
+## Le code est terminé
+
+| Domaine | État |
+|---|---|
+| Landing, studio, checkout, login, admin | ✅ complets et responsives |
+| Génération vidéo (script → voix → plans → montage) | ✅ 3 pipelines : fal.ai payant, gratuit (Pollinations+FFmpeg), secours automatique |
+| Paiement Stripe (abonnements + packs + webhook) | ✅ codé, testé en mode mock |
+| Back-office (MRR, ARR, churn, cohortes, unit economics) | ✅ branché sur la base réelle, plus aucun chiffre inventé |
+| Pages légales (mentions, CGV, confidentialité) | ✅ rédigées avec ton SIREN, TVA franchise en base, médiateur CM2C |
+| Liens morts | ✅ aucun (vérifié par script) |
+| Erreurs JavaScript | ✅ 0 sur tous les parcours testés |
+| Dépôt Git + .gitignore (clés jamais versionnées) | ✅ prêt à pousser |
+| Dockerfile / render.yaml / fly.toml | ✅ prêts |
+
+## Ce qui manque — et qui n'est plus du code
+
+### 1. Une clé fal.ai valide — cause n°1 de l'absence de vidéo
+Trois clés ont été refusées en `401`. Format attendu : `key_id:key_secret`, ~72 caractères,
+avec un `:`. La clé `fal_sk_…` de 39 caractères sans `:` est incomplète ou révoquée.
+
+### 2. Du crédit chez les fournisseurs
+- **fal.ai** : ~10 $ (le solde était à « Exhausted balance » lors du dernier test réussi)
+- **OpenAI** : ~5 $ (les scripts tombent sinon sur le texte de secours)
+
+### 3. Stripe en réel
+`STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` sont vides → aucun encaissement possible,
+tout achat est enregistré en « Démo (mock) ». Compte 1 à 2 jours de validation d'identité.
+
+### 4. Un hébergement
+Le site tourne uniquement sur une machine de test. Render, ~8 €/mois, `render.yaml` prêt.
+
+### 5. Un domaine + une boîte mail
+`elielumeocreation.com` était libre au dernier contrôle. Nécessaire aussi pour les e-mails
+de vérification (SPF/DKIM via Resend), sans quoi les comptes ne s'activent pas.
+
+### 6. Une base Postgres
+La base actuelle est un fichier JSON local : au premier redéploiement, comptes et paiements
+sont perdus. ~7 €/mois.
+
+### 7. Trois décisions administratives
+- Adhésion au médiateur **CM2C** (~30 €/an) — les CGV le désignent déjà
+- Création de la boîte **hello@elielumeocreation.com**
+- Déclaration du vrai code d'activité (**62.01Z** ou **73.11Z**) au guichet unique INPI
+
+## Résumé en une ligne
+
+**Le site est fini. Il manque 40 € de services et une clé correcte pour qu'il produise et
+encaisse réellement.** Tout le reste est fait, testé et versionné.
