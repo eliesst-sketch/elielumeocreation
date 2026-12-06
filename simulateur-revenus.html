@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumeo — combien ça peut rapporter</title>
+<style>
+  :root{--bg:#07080c;--card:#11141d;--line:#1e2230;--tx:#e9ecf4;--tx2:#8d95ab;
+    --acc:#7c5cff;--ok:#34d399;--warn:#fbbf24;--err:#fb7185;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 500px at 10% -10%,rgba(124,92,255,.16),transparent 60%),var(--bg);
+    color:var(--tx);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;padding:26px 22px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:26px;letter-spacing:-.03em;margin:0 0 6px}
+  .sub{color:var(--tx2);font-size:13.5px;margin:0 0 24px;max-width:75ch}
+  h2{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);margin:34px 0 12px;font-weight:700}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.grid3{grid-template-columns:1fr}}
+  .kpi .l{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);font-weight:700}
+  .kpi .v{font-size:24px;font-weight:750;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+  .kpi .d{font-size:12px;color:var(--tx2);margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);font-weight:700}
+  td{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+  tr:last-child td{border-bottom:0}
+  .pos{color:var(--ok);font-weight:700}
+  .neg{color:var(--err);font-weight:700}
+  .note{font-size:12px;color:var(--tx2);line-height:1.6}
+  .warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);color:#fde68a;
+    border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0}
+  .sliders{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media(max-width:860px){.sliders{grid-template-columns:1fr}}
+  label{display:block;font-size:12px;color:var(--tx2);margin-bottom:6px}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .val{font-family:var(--mono);font-size:13px;color:var(--tx)}
+  .big{font-size:34px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+  .bar{height:10px;border-radius:99px;background:#1a1f2c;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#22d3ee)}
+  ul{margin:8px 0 0;padding-left:20px;color:var(--tx2);font-size:13.5px}
+  li{margin:5px 0}
+  code{font-family:var(--mono);font-size:12px;background:#0d1018;border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Combien ce site peut rapporter</h1>
+  <p class="sub">Calculé avec les <b>coûts réels</b> du produit : fal.ai Kling à 0,045 $/s (vérifié dans la doc),
+  Stripe 1,5 % + 0,25 €, 35 €/mois de frais fixes (hébergeur, base, domaine, e-mails).
+  Les hypothèses de conversion sont des hypothèses — pas une promesse.</p>
+
+  <h2>1. Le coût réel d'un rendu</h2>
+  <div class="grid3">
+    <div class="card kpi"><div class="l">Rendu 8 s</div><div class="v">0,36 €</div>
+      <div class="d">4 plans de 5 s + script + voix</div></div>
+    <div class="card kpi"><div class="l">Quota Creator plein</div><div class="v">2,87 €</div>
+      <div class="d">8 rendus · vendus 29 €</div></div>
+    <div class="card kpi"><div class="l">Quota Studio plein</div><div class="v">11,04 €</div>
+      <div class="d">25 rendus · vendus 89 €</div></div>
+  </div>
+  <p class="note" style="margin-top:10px">Marge brute : <b>87,7 %</b> sur Creator, <b>85,8 %</b> sur Studio,
+  même si l'abonné consomme 100 % de son quota. C'est la force de ce modèle : le coût variable est minuscule.</p>
+
+  <h2>2. Le bénéfice selon le trafic</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>Visiteurs / mois</th><th>Inscrits (4 %)</th><th>Payants (8 %)</th><th>MRR</th>
+        <th>Coûts variables</th><th>Rendus offerts</th><th>Frais fixes + Stripe</th><th>Bénéfice net</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note" style="margin-top:10px">Mix supposé 75 % Creator / 25 % Studio, consommation moyenne 50 % du quota.</p>
+
+  <h2>3. Simulateur — bouge les curseurs</h2>
+  <div class="card">
+    <div class="sliders">
+      <div><label>Visiteurs par mois : <span class="val" id="v-vis">5 000</span></label>
+        <input type="range" id="s-vis" min="200" max="60000" step="200" value="5000"></div>
+      <div><label>Taux d'inscription : <span class="val" id="v-sign">4 %</span></label>
+        <input type="range" id="s-sign" min="1" max="15" step="0.5" value="4"></div>
+      <div><label>Inscrit → payant : <span class="val" id="v-conv">8 %</span></label>
+        <input type="range" id="s-conv" min="1" max="25" step="0.5" value="8"></div>
+      <div><label>Part Creator / Studio : <span class="val" id="v-mix">75 %</span></label>
+        <input type="range" id="s-mix" min="0" max="100" step="5" value="75"></div>
+      <div><label>Consommation du quota : <span class="val" id="v-use">50 %</span></label>
+        <input type="range" id="s-use" min="10" max="100" step="5" value="50"></div>
+      <div><label>Churn mensuel : <span class="val" id="v-churn">5 %</span></label>
+        <input type="range" id="s-churn" min="1" max="15" step="0.5" value="5"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px" id="out"></div>
+
+    <div class="bar"><i id="bar" style="width:0%"></i></div>
+    <p class="note" id="verdict" style="margin-top:10px"></p>
+  </div>
+
+  <h2>4. Ce qu'il faut pour que ça marche</h2>
+  <div class="card">
+    <ul>
+      <li><b>1 abonné payant</b> couvre les frais fixes (35 €/mois). Le risque financier est quasi nul : tu ne perds de l'argent que sur le marketing.</li>
+      <li><b>20 abonnés Creator</b> ≈ 500 €/mois net. <b>75</b> ≈ 2 000 €/mois. <b>185</b> ≈ 5 000 €/mois.</li>
+      <li>Le vrai obstacle n'est pas le coût, c'est <b>l'acquisition</b> : à 4 % d'inscription et 8 % de conversion, il faut ~31 visiteurs pour faire 1 abonné Creator.</li>
+      <li>Si tu paies l'acquisition (pub), compte 3 à 5 € le visiteur qualifié : 1 abonné Creator te coûte alors 90–150 €, remboursé en 4 à 6 mois. <b>C'est là que le modèle peut casser.</b></li>
+    </ul>
+  </div>
+
+  <div class="warn">
+    <b>À lire avant de te projeter.</b> Ces chiffres supposent que le produit tient ses promesses.
+    Aujourd'hui : la vidéo IA réelle dépend d'une clé fal valide et de crédits ; la voix off est une voix de
+    démonstration ; les témoignages et logos de la landing sont fictifs et doivent être retirés avant
+    toute commercialisation. Les hypothèses de conversion (4 % et 8 %) sont des ordres de grandeur du
+    SaaS, pas des résultats mesurés.
+  </div>
+</div>
+
+<script>
+const USD = 0.92, VIDEO = 0.045 * USD, LLM = 0.01 * USD, TTS = 0.02 * USD;
+const cost = (s) => s * VIDEO + LLM + TTS;
+const R8 = cost(8), R10 = cost(10);
+const FIXED = 35, SPCT = 0.015, SFIX = 0.25;
+const eur = (n) => (n >= 0 ? '' : '−') + new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Math.abs(Math.round(n))) + ' €';
+
+function model({ vis, sign, conv, mix, use, churn }) {
+  const signups = vis * sign / 100;
+  const paying = signups * conv / 100;
+  const creators = paying * mix / 100, studio = paying * (1 - mix / 100);
+  const mrr = creators * 29 + studio * 89;
+  const varSub = creators * 8 * use / 100 * R8 + studio * 25 * use / 100 * R10;
+  const free = signups * 3 * R8;
+  const stripe = mrr * SPCT + paying * SFIX;
+  const net = mrr - varSub - free - stripe - FIXED;
+  const arpu = paying ? mrr / paying : 0;
+  const margin = arpu - (varSub / (paying || 1)) - (stripe / (paying || 1));
+  const churnN = churn / 100;
+  const ltv = churnN > 0 ? margin / churnN : 0;
+  const cacMax = ltv / 3;
+  return { signups, paying, mrr, varSub, free, stripe, net, arpu, margin, ltv, cacMax };
+}
+
+const state = { vis: 5000, sign: 4, conv: 8, mix: 75, use: 50, churn: 5 };
+
+function render() {
+  const m = model(state);
+  document.getElementById('v-vis').textContent = new Intl.NumberFormat('fr-FR').format(state.vis);
+  document.getElementById('v-sign').textContent = state.sign + ' %';
+  document.getElementById('v-conv').textContent = state.conv + ' %';
+  document.getElementById('v-mix').textContent = state.mix + ' %';
+  document.getElementById('v-use').textContent = state.use + ' %';
+  document.getElementById('v-churn').textContent = state.churn + ' %';
+
+  const out = [
+    ['Abonnés payants', Math.round(m.paying), ''],
+    ['MRR', eur(m.mrr), ''],
+    ['Bénéfice net / mois', eur(m.net), m.net >= 0 ? 'pos' : 'neg'],
+    ['LTV par abonné', m.churn > 0 ? eur(m.ltv) : '—', ''],
+  ];
+  document.getElementById('out').innerHTML = out.map(([l, v, cls]) =>
+    `<div><div style="font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);font-weight:700">${l}</div>
+     <div class="big ${cls}">${v}</div></div>`).join('');
+
+  const pct = Math.max(0, Math.min(100, m.net / 5000 * 100));
+  document.getElementById('bar').style.width = pct + '%';
+  document.getElementById('verdict').innerHTML = m.net > 0
+    ? `Bénéfice net : <b>${eur(m.net)}</b> par mois · marge par abonné <b>${eur(m.margin)}</b> · `
+      + `tu peux payer jusqu'à <b>${eur(m.cacMax)}</b> pour acquérir un client et rester rentable (LTV/3).`
+    : `À ce niveau, l'activité <b>perd ${eur(Math.abs(m.net))}</b> par mois : pas assez d'abonnés pour couvrir les rendus offerts et les frais fixes.`;
+}
+
+// tableau statique
+const rows = [500, 2000, 5000, 20000, 50000].map((vis) => {
+  const m = model({ ...state, vis });
+  return `<tr><td>${new Intl.NumberFormat('fr-FR').format(vis)}</td><td>${Math.round(m.signups)}</td>
+  <td>${Math.round(m.paying)}</td><td>${eur(m.mrr)}</td><td>${eur(m.varSub)}</td>
+  <td>${eur(m.free)}</td><td>${eur(FIXED + m.stripe)}</td>
+  <td class="${m.net >= 0 ? 'pos' : 'neg'}">${eur(m.net)}</td></tr>`;
+}).join('');
+document.getElementById('rows').innerHTML = rows;
+
+['vis','sign','conv','mix','use','churn'].forEach((k) => {
+  const el = document.getElementById('s-' + k);
+  el.value = state[k];
+  el.addEventListener('input', () => { state[k] = Number(el.value); render(); });
+});
+render();
+</script>
+</body>
+</html>

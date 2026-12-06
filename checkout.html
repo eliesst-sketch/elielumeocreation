@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paiement sécurisé — Lumeo</title>
+<meta name="theme-color" content="#08070e">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/checkout.css">
+</head>
+<body class="checkout">
+
+<div class="co-shell" id="co-shell">
+  <!-- ================= FORMULAIRE ================= -->
+  <div class="co-main">
+    <div class="co-top">
+      <a href="index.html" class="brand"><span class="brand-mark"></span>Lumeo</a>
+      <a href="index.html#tarifs" style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-left:14px">← Retour aux offres</a>
+      <span style="margin-left:auto"></span><div class="lang-toggle" data-lang-toggle><button class="lg on" data-lg="fr" aria-label="Français">FR</button><button class="lg" data-lg="en" aria-label="English">EN</button></div>
+      <span class="secure">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Paiement sécurisé · Stripe
+      </span>
+    </div>
+
+    <div class="co-inner">
+      <div class="steps-co">
+        <b class="on" id="sc1"><i>1</i> Offre</b><span class="sep"></span>
+        <b id="sc2"><i>2</i> Paiement</b><span class="sep"></span>
+        <b id="sc3"><i>3</i> Confirmation</b>
+      </div>
+
+      <!-- étape offre -->
+      <div class="co-card">
+        <div class="co-card-head">
+          <h2>Ton abonnement</h2>
+          <span class="r" onclick="backToPlans()">Modifier</span>
+        </div>
+        <div class="co-card-body">
+          <div id="plan-list"></div>
+
+          <div class="bill-row">
+            <div class="sw-toggle" id="bill-toggle">
+              <button class="on" data-bill="month">Mensuel</button>
+              <button data-bill="year">Annuel</button>
+            </div>
+            <span class="save" id="save-badge">−20 %</span>
+            <span id="bill-hint" style="font-size:11.5px;color:var(--muted-2)">Annule quand tu veux</span>
+          </div>
+
+          <div class="addon" id="addon" onclick="toggleAddon()">
+            <span class="box" id="addon-box"></span>
+            <div class="l">Pack 100 crédits bonus <small>Sans expiration · utilisable tout de suite</small></div>
+            <span class="p">15 €</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- étape paiement -->
+      <div class="co-card">
+        <div class="co-card-head">
+          <h2>Coordonnées de facturation</h2>
+          <span class="r" id="email-hint" style="cursor:default"></span>
+        </div>
+        <div class="co-card-body">
+          <div class="grid2">
+            <div class="field">
+              <label>Prénom</label>
+              <input id="f-first" value="Camille" autocomplete="given-name">
+            </div>
+            <div class="field">
+              <label>Nom</label>
+              <input id="f-last" value="Martin" autocomplete="family-name">
+            </div>
+          </div>
+          <div class="field">
+            <label>E-mail <span style="color:var(--muted-2);font-weight:400">(reçu + accès)</span></label>
+            <input id="f-email" value="camille@studio9.fr" type="email" autocomplete="email">
+            <span class="msg">Adresse e-mail invalide</span>
+          </div>
+          <div class="field">
+            <label>Pays</label>
+            <select id="f-country" style="width:100%;padding:12px 13px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--txt);outline:none;font-size:14px">
+              <option>France</option><option>Belgique</option><option>Suisse</option><option>Luxembourg</option>
+              <option>Canada</option><option>Maroc</option><option>Sénégal</option><option>Autre</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>Code postal</label>
+            <input id="f-zip" value="75011" inputmode="numeric" autocomplete="postal-code" placeholder="75011" style="max-width:180px">
+            <span class="msg">Code postal invalide</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="co-card">
+        <div class="co-card-head">
+          <h2>Moyen de paiement</h2>
+          <span class="r" style="cursor:default">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Crypté
+          </span>
+        </div>
+        <div class="co-card-body">
+          <div class="pay-tabs" id="pay-tabs">
+            <button class="on" data-pay="card">Carte</button>
+            <button data-pay="sepa">SEPA</button>
+            <button data-pay="paypal">PayPal</button>
+          </div>
+
+          <div id="pay-card">
+            <div class="field">
+              <label>Numéro de carte</label>
+              <div class="card-input-wrap">
+                <input id="f-card" placeholder="4242 4242 4242 4242" inputmode="numeric" autocomplete="cc-number" maxlength="19">
+                <span class="card-brand">
+                  <span class="cb visa" id="cb-visa">VISA</span>
+                  <span class="cb mc" id="cb-mc">MC</span>
+                  <span class="cb amex" id="cb-amex">AMEX</span>
+                </span>
+              </div>
+              <span class="msg">Numéro de carte invalide</span>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label>Expiration</label>
+                <input id="f-exp" placeholder="MM / AA" inputmode="numeric" autocomplete="cc-exp" maxlength="7">
+                <span class="msg">Date invalide</span>
+              </div>
+              <div class="field">
+                <label>CVC</label>
+                <input id="f-cvc" placeholder="123" inputmode="numeric" autocomplete="cc-csc" maxlength="4" type="password">
+                <span class="msg">CVC invalide</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="pay-sepa" style="display:none">
+            <div class="field">
+              <label>IBAN</label>
+              <input id="f-iban" placeholder="FR76 3000 6000 0112 3456 7890 189" style="text-transform:uppercase">
+              <span class="msg">IBAN invalide</span>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Titulaire du compte</label>
+              <input id="f-holder" value="Camille Martin">
+            </div>
+          </div>
+
+          <div id="pay-paypal" style="display:none">
+            <div style="padding:18px;border-radius:12px;border:1px dashed var(--line-2);text-align:center;font-size:13px;color:var(--muted)">
+              Tu seras redirigé vers PayPal après validation.<br>
+              <span style="font-size:11.5px;color:var(--muted-2)">Simulé dans cette maquette.</span>
+            </div>
+          </div>
+
+          <div class="pay-note">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Débit récurrent mensuel jusqu'à annulation, depuis ton espace client. Aucune donnée de carte n'est stockée par Lumeo.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="co-card">
+        <div class="co-card-head"><h2>Code promo</h2></div>
+        <div class="co-card-body">
+          <div class="promo">
+            <input id="f-promo" placeholder="LUMEO20">
+            <button class="btn btn-ghost btn-sm" onclick="applyPromo()">Appliquer</button>
+          </div>
+          <div class="promo-ok" id="promo-ok">✓ Code <b>LUMEO20</b> appliqué : −20 % sur le premier paiement.</div>
+        </div>
+      </div>
+
+      <button class="pay-btn mobile-pay" onclick="pay()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span class="pay-label">Payer</span>
+      </button>
+
+      <p class="legal">
+        En confirmant, tu acceptes les <a href="#">CGU</a> et la <a href="#">politique de confidentialité</a> de Lumeo.
+        Maquette de démonstration : aucun paiement réel n'est effectué et aucune carte n'est débitée.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= RÉCAP ================= -->
+  <aside class="co-summary">
+    <div class="sum-plan">
+      <span class="ic">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="m10 8 6 4-6 4V8Z" fill="#fff" stroke="none"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>
+      </span>
+      <div>
+        <b id="sum-name">Lumeo Creator</b>
+        <small id="sum-cycle">Facturé mensuellement · 8 vidéos / mois</small>
+      </div>
+    </div>
+
+    <div class="sum-lines">
+      <div><span id="sum-plan-label">Abonnement Creator</span><b id="sum-plan-price">29,00 €</b></div>
+      <div id="sum-addon-line" style="display:none"><span>Pack 100 crédits</span><b>15,00 €</b></div>
+      <div class="discount" id="sum-promo-line" style="display:none"><span>Code LUMEO20 (−20 %)</span><b id="sum-promo-val">−5,80 €</b></div>
+      <div><span>Frais de service</span><b>0,00 €</b></div>
+      <div id="sum-vat-line"><span>TVA (20 %)</span><b id="sum-vat">5,80 €</b></div>
+    </div>
+
+    <div class="sum-total"><span>Total dû aujourd'hui</span><b id="sum-total">34,80 €</b></div>
+    <div class="sum-vat" id="sum-recurring">Puis 29,00 € / mois · TVA incluse</div>
+
+    <button class="pay-btn" id="pay-btn" onclick="pay()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <span id="pay-btn-label">Payer 34,80 €</span>
+    </button>
+
+    <div class="sum-perks">
+      <div><span class="ck">✓</span> Annulation en 1 clic, sans frais</div>
+      <div><span class="ck">✓</span> Garantie satisfait ou remboursé 14 jours</div>
+      <div><span class="ck">✓</span> Licence commerciale incluse</div>
+      <div><span class="ck">✓</span> Crédits disponibles immédiatement</div>
+    </div>
+
+    <div class="sum-testi">
+      <div class="stars">★★★★★</div>
+      <p>« J'ai produit mes 6 premières pubs le premier soir. Le prix était remboursé avant la fin de la semaine. »</p>
+      <small>Thomas D. — agence, Lyon</small>
+    </div>
+
+    <div class="demo-flag">
+      <span>⚠</span>
+      <span>Mode démo : carte de test <b>4242 4242 4242 4242</b>. Aucun débit réel, aucune donnée envoyée.</span>
+    </div>
+  </aside>
+</div>
+
+<!-- ================= SUCCÈS ================= -->
+<div class="success" id="success">
+  <canvas class="confetti" id="confetti"></canvas>
+  <div class="success-in">
+    <div class="tick">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#04120f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.5 4.5L19 7"/></svg>
+    </div>
+    <h1>Bienvenue dans Lumeo<span class="grad-text"> Creator</span></h1>
+    <p class="lead">Paiement confirmé. Tes crédits sont déjà disponibles dans le studio — tu peux générer ta première vidéo maintenant.</p>
+
+    <div class="receipt">
+      <div class="row"><span>Référence</span><b id="rc-ref">pi_3Qx8Lb2eZvKY</b></div>
+      <div class="row"><span>E-mail</span><b id="rc-email">camille@studio9.fr</b></div>
+      <div class="row"><span>Formule</span><b id="rc-plan">Creator · mensuel</b></div>
+      <div class="row"><span>Crédits ajoutés</span><b id="rc-credits" style="color:#7ff0e0">+240</b></div>
+      <div class="row"><span>Moyen de paiement</span><b id="rc-pay">Visa •• 4242</b></div>
+      <div class="row total"><span>Total payé</span><b id="rc-total">34,80 €</b></div>
+    </div>
+
+    <div class="success-actions">
+      <a href="app.html" class="btn btn-primary" onclick="grantCredits()">Ouvrir le studio →</a>
+      <button class="btn btn-ghost" onclick="toast('Facture PDF téléchargée (démo)', 'ok')">Télécharger la facture</button>
+    </div>
+    <p style="font-size:11.5px;color:var(--muted-2);margin-top:18px">Un reçu a été envoyé à l'adresse indiquée. Tu peux annuler depuis Abonnement &amp; crédits.</p>
+  </div>
+</div>
+
+<!-- ================= OVERLAYS ================= -->
+<div class="co-overlay" id="processing">
+  <div class="proc">
+    <div class="ring"></div>
+    <h3 id="proc-title">Autorisation du paiement…</h3>
+    <p id="proc-sub">Communication chiffrée avec Stripe</p>
+  </div>
+</div>
+
+<div class="co-overlay" id="ds3">
+  <div class="ds">
+    <div class="ds-head">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7ff0e0" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/></svg>
+      <b>Vérification 3-D Secure</b>
+      <small>SIMULÉ</small>
+    </div>
+    <div class="ds-body">
+      <div class="amount" id="ds-amount">34,80 €</div>
+      <div class="merchant">LUMEO SAS · Paris, FR</div>
+      <div class="phone">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
+        Un code à 6 chiffres a été envoyé au +33 6 •• •• 42 18
+      </div>
+      <div class="otp-row">
+        <input id="otp" maxlength="6" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code">
+      </div>
+      <p class="ds-hint">Code de démonstration : <b>123456</b></p>
+      <div class="ds-actions">
+        <button onclick="cancel3ds()">Annuler</button>
+        <button class="primary" onclick="confirm3ds()">Valider</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-host" id="toasts"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script src="js/authguard.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>
