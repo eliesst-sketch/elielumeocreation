@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.env
+data/
+out/
+cache/
+*.mp4
+*.mp3
+*.standalone.html
+.DS_Store
