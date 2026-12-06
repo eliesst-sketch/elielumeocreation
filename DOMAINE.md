@@ -200,3 +200,39 @@ faveur). Je peux te rédiger des modèles solides, adaptés à ton activité ré
 (abonnements Stripe, sous-traitants fal.ai / OpenAI / Render / Resend), que tu relis et
 qu'on publie — sans abonnement. Il te faudra juste fournir : statut juridique, SIREN,
 adresse, et l'email de contact.
+
+---
+
+# Décision retenue : prendre chez Amen maintenant, transférer plus tard
+
+C'est un choix valable, à condition de ne pas se laisser enfermer. Checklist du jour de
+l'achat :
+
+- [ ] Prendre **le domaine seul**. Refuser l'hébergement WordPress, le Sitebuilder, le pack
+      mail payant, la protection WHOIS payante.
+- [ ] `.com` uniquement pour commencer (19,90 € HT la 1ʳᵉ année). Le `.fr` à 49,90 € peut
+      attendre : il n'apporte rien tant que le site n'est pas connu.
+- [ ] **Titulaire = ton nom / ta société**, pas « Amen » ni un tiers. C'est le titulaire qui
+      possède le domaine, pas celui qui paie. Vérifie-le sur la facture.
+- [ ] Créer l'adresse `hello@` avec l'e-mail inclus (3 adresses 2 Go dans le pack).
+- [ ] Noter la **date d'expiration** dans un agenda, avec un rappel 45 jours avant.
+- [ ] Désactiver ou garder le renouvellement auto : s'il reste actif, tu seras prélevé
+      ~60 € TTC un an plus tard même si tu comptais transférer.
+
+## Pour transférer plus tard, sans friction
+
+| Contrainte | Détail |
+|---|---|
+| `.com` : délai | transfert possible **60 jours après** l'enregistrement (verrou ICANN) |
+| `.com` : durée | le transfert ajoute **1 an** au domaine, chez le nouveau registrar |
+| `.fr` : délai | transférable tout de suite (Infomaniak annonce 0 jour d'attente) |
+| Ce qu'il faut | déverrouiller le domaine + récupérer le **code d'autorisation (EPP/auth code)** dans l'espace client Amen |
+| Coût du transfert | ~12 € chez Infomaniak, et ça remplace le renouvellement Amen à 60 € |
+
+**Règle simple : transfère au moins 30 jours avant la date d'expiration.** Un domaine
+expiré entre en « période de rédemption », et Amen facture 300 € HT pour le récupérer.
+
+## Ce qui reste vrai quoi qu'il arrive
+
+Le registrar ne change rien au site : le code, l'hébergement Render, Stripe et fal.ai sont
+indépendants. Tu peux déménager le domaine dix fois sans retoucher une ligne.
