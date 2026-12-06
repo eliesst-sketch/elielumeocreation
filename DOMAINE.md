@@ -118,3 +118,85 @@ non plus — il ne sert qu'à la page d'attente éventuelle.
 Dis-moi simplement « c'est fait ». Je vérifie le domaine, puis je te donne les
 enregistrements DNS exacts à créer chez Infomaniak pour brancher Render dessus
 (un `CNAME` pour `www`, un `A`/`ALIAS` pour la racine).
+
+
+---
+
+# Amen.fr : ce qu'il faut savoir avant d'y prendre le domaine
+
+Tarifs publics Amen relevés en décembre 2026 (`amen.fr/a-propos/tarifs/`) :
+
+| Poste chez Amen | Prix affiché | Réalité |
+|---|---|---|
+| `.com` — 1ʳᵉ année | 19,90 € HT (promo « 0 € » sur la page produit) | prix d'appel |
+| `.com` — **renouvellement** | **49,90 € HT/an** | + TVA 20 % → **59,88 € TTC/an** |
+| `.fr` — renouvellement | 49,90 € HT/an | idem |
+| Récupération d'un domaine expiré | 300,25 € HT | évite d'oublier le renouvellement |
+| 3 adresses mail 2 Go | 27,80 € HT/an | incluses dans le pack domaine selon la page produit |
+| Hébergement Starter | 0 € la 1ʳᵉ année puis 27,90 € HT/an | WordPress mutualisé — **inutile pour ton site** |
+
+À noter : Amen annonce une **hausse générale de +10 % au 17 décembre 2026**, et le .fr
+passe à 4,60 €/mois affiché (soit 55,20 €/an). Le figaro du renouvellement est donc
+encore plus élevé que le tableau.
+
+## Comparaison honnête
+
+| Registrar | `.com` 1ʳᵉ année | `.com` renouvellement | E-mail inclus |
+|---|---|---|---|
+| **Infomaniak** (CH) | 9,90 € HT | **12,19 € HT/an** | oui, 1 adresse + service Mail Starter gratuit |
+| OVHcloud (FR) | ~7-10 € | ~13-16 €/an | non (option ~1,50 €/mois) |
+| Gandi (FR) | ~12 € | ~18 €/an | non |
+| **Amen.fr** (FR, groupe Register.it) | 19,90 € HT | **49,90 € HT/an** | oui, 3 adresses 2 Go |
+
+Sur 3 ans, l'écart est net :
+
+| | Infomaniak | Amen |
+|---|---|---|
+| `.com` sur 3 ans (HT) | ≈ 34 € | ≈ 120 € |
+| `.fr` sur 3 ans (HT) | ≈ 19 € | ≈ 150 € |
+| **Les deux sur 3 ans** | **≈ 53 €** | **≈ 270 €** |
+
+## Ce que je recommande
+
+**Prends le domaine chez Infomaniak, pas chez Amen.** Ce n'est pas une question de
+qualité de service — Amen est un registrar établi (ancienne marque FTD/France Télécom,
+aujourd'hui groupe italien Register.it), avec un support téléphonique français. C'est une
+question de rapport : payer 4 à 5 fois plus cher pour une ligne DNS que tu vas configurer
+une fois dans ta vie ne se justifie pas quand tu démarres.
+
+Va chez Amen si tu as **une raison précise** : tu veux du support téléphonique francophone
+pour te guider pas à pas, et tu acceptes 60 € TTC/an par domaine. C'est un choix
+défendable, mais tu paies du confort, pas de la technique.
+
+---
+
+# Et la conformité RGPD (le reste de la page Amen) ?
+
+Amen revend, via son partenaire **Iubenda**, des générateurs de **politique de
+confidentialité**, **bandeau cookies**, **CGV** et **recueil de consentement**. Deux
+choses importantes :
+
+1. **Aujourd'hui, ton site n'a besoin d'aucun bandeau cookies.** Vérifié dans le code :
+   aucun Google Analytics, aucun pixel Meta, aucun trackeur tiers. Le seul stockage est
+   le jeton de session (`localStorage`), qui est strictement nécessaire au
+   fonctionnement — il est exempté de consentement. Un bandeau qui demande l'accord pour
+   des cookies qui n'existent pas, c'est du bruit qui fait fuir.
+2. **Dès que tu ajouteras un pixel Meta ou Google Analytics pour ta publicité** (et tu le
+   feras), là il faudra un vrai bandeau de consentement, et il existe des solutions
+   gratuites ou à quelques euros — pas besoin d'un abonnement Iubenda.
+
+En revanche, **trois documents sont obligatoires** en France pour un SaaS payant, et il
+t'en manque les trois :
+
+| Document | Obligatoire | Où le mettre |
+|---|---|---|
+| Mentions légales (identité, RCS/SIREN, hébergeur, contact) | oui, LCEN art. 6 | pied de page, toutes les pages |
+| CGV / CGU (prix, résiliation, rétractation, garanties) | oui, code de la consommation | page dédiée, acceptée au paiement |
+| Politique de confidentialité (données, durées, sous-traitants) | oui, RGPD | page dédiée |
+
+Ces trois pages sont dans le pied de page en `href="#"` : **elles n'existent pas**. C'est
+un vrai risque (amende DGCCRF/CNIL, et surtout litige client impossible à trancher en ta
+faveur). Je peux te rédiger des modèles solides, adaptés à ton activité réelle
+(abonnements Stripe, sous-traitants fal.ai / OpenAI / Render / Resend), que tu relis et
+qu'on publie — sans abonnement. Il te faudra juste fournir : statut juridique, SIREN,
+adresse, et l'email de contact.
