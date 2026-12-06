@@ -1,0 +1,50 @@
+# Déploiement en un clic sur Render (https://render.com)
+# 1. pousse ce dossier sur GitHub
+# 2. Render → New → Blueprint → sélectionne le dépôt
+# 3. renseigne les variables marquées sync:false dans le dashboard
+#
+# Plan starter = 7 $/mois + disque 5 Go (~0,25 $/Go/mois) ≈ 8 $. Le rendu FFmpeg de
+# 4 plans consomme ~1 Go de RAM : si le service redémarre pendant un rendu, passer au
+# plan standard (25 $/mois).
+services:
+  - type: web
+    name: elielumeocreation
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter            # 7 $/mois ; passer à standard pour plus de RAM (FFmpeg)
+    healthCheckPath: /api/health
+    disk:
+      name: elielumeo-data
+      mountPath: /app/server/data
+      sizeGB: 5              # base JSON + vidéos : doivent survivre aux redéploiements
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_URL
+        sync: false          # https://ton-domaine
+      - key: ADMIN_EMAILS
+        sync: false          # ton@email.fr
+      - key: DATABASE_URL
+        generateValue: false
+        sync: false          # laisser VIDE : la base JSON est sur le disque persistant.
+                             # Renseigner seulement pour migrer vers Postgres plus tard.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: FAL_KEY
+        sync: false          # pour la vraie vidéo IA (sinon AI_MODE=free)
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: AI_MODE
+        value: paid
+      - key: SEED_DEMO
+        value: "0"
+      - key: CORS_ORIGIN
+        value: ""

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elie Lumeo Creation — Playground API</title>
+<style>
+  :root{
+    --bg:#07080c; --bg2:#0d0f16; --card:#11141d; --line:#1e2230;
+    --tx:#e9ecf4; --tx2:#8d95ab; --acc:#7c5cff; --acc2:#22d3ee;
+    --ok:#34d399; --err:#fb7185; --warn:#fbbf24;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:
+     radial-gradient(900px 500px at 12% -10%, rgba(124,92,255,.18), transparent 60%),
+     radial-gradient(700px 420px at 100% 0%, rgba(34,211,238,.10), transparent 55%),
+     var(--bg);color:var(--tx);
+     font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+  a{color:var(--acc2)}
+  .wrap{max-width:1400px;margin:0 auto;padding:26px 22px 60px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;font-size:19px}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--err);box-shadow:0 0 12px var(--err);transition:.3s}
+  .dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok)}
+  .pill{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+        padding:6px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx2)}
+  .pill.live{color:var(--ok);border-color:rgba(52,211,153,.35)}
+  .pill.mine{color:var(--acc2);border-color:rgba(34,211,238,.3)}
+  .sub{color:var(--tx2);font-size:13.5px;margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:1000px){
+    .grid{grid-template-columns:1fr}
+    .routes{max-height:250px}
+    .wrap{padding:18px 14px 40px}
+    header{gap:8px}
+    .sub{margin-bottom:14px}
+  }
+
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);
+        border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h3{margin:0 0 10px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);font-weight:700}
+  label{display:block;font-size:12px;color:var(--tx2);margin:9px 0 4px;letter-spacing:.02em}
+  input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+        color:var(--tx);padding:9px 11px;font:13.5px/1.45 var(--mono);outline:none;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,92,255,.16)}
+  textarea{resize:vertical;min-height:132px}
+  button{cursor:pointer;font:650 13.5px/1 inherit;border-radius:10px;border:1px solid var(--line);
+        background:var(--bg2);color:var(--tx);padding:11px 14px;transition:.15s}
+  button:hover{border-color:#2c3346;background:#151a26}
+  button.primary{background:linear-gradient(135deg,var(--acc),#5b3df5);border-color:transparent;color:#fff;
+        box-shadow:0 8px 24px -12px var(--acc)}
+  button.primary:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .sp{height:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{font:600 11.5px/1 var(--mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);
+        background:var(--bg2);color:var(--tx2);cursor:pointer}
+  .chip:hover{color:var(--tx);border-color:#2c3346}
+  .kv{font:12px/1.7 var(--mono);color:var(--tx2)}
+  .kv b{color:var(--tx);font-weight:600}
+  .routes{max-height:600px;overflow:auto;margin:0 -4px;padding:0 4px}
+  .route{display:flex;gap:9px;align-items:center;padding:6px 8px;border-radius:9px;cursor:pointer;
+         font:12.5px/1.3 var(--mono);color:var(--tx2)}
+  .route:hover{background:var(--bg2);color:var(--tx)}
+  .route.sel{background:rgba(124,92,255,.14);color:var(--tx);box-shadow:inset 0 0 0 1px rgba(124,92,255,.4)}
+  .m{font:700 10px/1 var(--mono);padding:4px 5px;border-radius:5px;min-width:44px;text-align:center;letter-spacing:.03em}
+  .m.GET{background:rgba(34,211,238,.15);color:#67e8f9}
+  .m.POST{background:rgba(52,211,153,.15);color:#6ee7b7}
+  .m.DELETE{background:rgba(251,113,133,.15);color:#fda4af}
+
+  .bar{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+  .urlbox{flex:1;display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:11px;
+          background:var(--bg2);overflow:hidden}
+  .urlbox .m{margin:8px}
+  .urlbox input{border:0;border-radius:0;background:transparent;padding:12px 4px}
+  .urlbox input:focus{box-shadow:none}
+  .out{background:#06070a;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .out .top{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);
+            font:600 11.5px/1 var(--mono);color:var(--tx2);letter-spacing:.04em}
+  .code{color:var(--ok)} .code.bad{color:var(--err)}
+  pre{margin:0;padding:14px;font:12.5px/1.62 var(--mono);max-height:430px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .k{color:#c4b5fd} .s{color:#86efac} .n{color:#fca5a5} .b{color:#fcd34d} .nl{color:#64748b}
+  .empty{color:var(--tx2);font:13px/1.6 var(--mono);padding:16px}
+  .prompts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  details{margin-top:14px}
+  summary{cursor:pointer;font:650 12.5px/1 inherit;color:var(--tx2);letter-spacing:.03em}
+  details[open] summary{color:var(--tx);margin-bottom:8px}
+  .hint{font-size:12px;color:var(--tx2);margin-top:6px}
+  .hint code{font-family:var(--mono);background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px}
+  .step{display:flex;gap:8px;align-items:center;font:12.5px/1.5 var(--mono);color:var(--tx2);padding:3px 0}
+  .step i{width:7px;height:7px;border-radius:50%;background:#2b3244;flex:0 0 auto}
+  .step.done{color:var(--tx)} .step.done i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .warning{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);color:#fde68a;
+           border-radius:11px;padding:10px 12px;font-size:12.5px;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="dot" id="dot"></span> Elie Lumeo Creation · Playground API</div>
+    <span class="pill" id="mode-pill">connexion…</span>
+    <span class="pill" id="base-pill">/</span>
+    <span class="pill" id="auth-pill">anonyme</span>
+    <span style="flex:1"></span>
+    <a href="/" style="font:600 13px/1 inherit;color:var(--tx2);text-decoration:none">← Retour au site</a>
+  </header>
+  <p class="sub">Les 20 routes du backend Elie Lumeo Creation, exécutables depuis le navigateur. En mode mock (aucune clé), tout répond sans dépendance externe.</p>
+
+  <div class="warning" id="same-origin-warn" hidden>
+    Cette page est ouverte hors du serveur Elie Lumeo Creation : les appels échoueront.
+    Lance <b>cd server && npm start</b> puis ouvre <b>http://localhost:8787/api.html</b>.
+  </div>
+
+  <div class="grid">
+    <!-- colonne gauche -->
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>Endpoint</h3>
+        <div class="routes" id="routes"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <h3>Session</h3>
+        <div class="kv">jeton : <b id="tok-state">aucun</b></div>
+        <div class="kv">crédits : <b id="cr-state">—</b> · plan <b id="plan-state">—</b></div>
+        <div class="sp"></div>
+        <button style="width:100%" id="btn-login-demo">Se connecter en démo (camille@studio9.fr)</button>
+        <div class="sp"></div>
+        <div class="row">
+          <button id="btn-forget">Oublier le jeton</button>
+          <button id="btn-copy-tok">Copier</button>
+        </div>
+        <p class="hint">Connexion réelle : <code>POST /api/auth/login</code> → renvoie <code>{token}</code>, stocké en localStorage sous <code>lumeo_api_token</code>.</p>
+      </div>
+
+      <div class="card">
+        <h3>Santé</h3>
+        <div class="kv">db : <b id="h-db">—</b></div>
+        <div class="kv">stripe : <b id="h-stripe">—</b></div>
+        <div class="kv">video : <b id="h-video">—</b></div>
+        <div class="kv">llm : <b id="h-llm">—</b></div>
+        <div class="kv">tts : <b id="h-tts">—</b></div>
+      </div>
+    </div>
+
+    <!-- colonne droite -->
+    <div class="card">
+      <div class="bar">
+        <div class="urlbox">
+          <span class="m GET" id="cur-method">GET</span>
+          <input id="url" spellcheck="false" value="/api/health">
+        </div>
+        <button class="primary" id="send">Envoyer ▸</button>
+      </div>
+
+      <div id="params"></div>
+
+      <div class="out">
+        <div class="top">
+          <span>Réponse</span>
+          <span class="code" id="status">—</span>
+          <span id="ms"></span>
+          <span style="flex:1"></span>
+          <button style="padding:5px 9px;font-size:11.5px" id="copy-body">Copier</button>
+        </div>
+        <div id="body"><div class="empty">Choisis une route ou clique « Envoyer ».</div></div>
+      </div>
+
+      <details>
+        <summary>Voir la requête (curl)</summary>
+        <pre id="curl" class="empty" style="padding:12px"></pre>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const BASE = location.protocol === 'file:' ? 'http://localhost:8787' : '';
+const TOK_KEY = 'lumeo_api_token';
+let token = localStorage.getItem(TOK_KEY) || '';
+
+/* ------------------------------ routes ------------------------------ */
+const ROUTES = [
+  { m:'GET',  p:'/api/health', d:'État du serveur et modes mock/live', body:null },
+  { m:'POST', p:'/api/auth/register', d:'Créer un compte (+3 crédits, mail de vérification)', body:{ email:'nouveau@test.fr', password:'motdepasse123', name:'Nouveau Client' } },
+  { m:'POST', p:'/api/auth/login', d:'Connexion → { token }', body:{ email:'camille@studio9.fr', password:'lumeo1234' } },
+  { m:'GET',  p:'/api/auth/me', d:'Compte courant', auth:true },
+  { m:'POST', p:'/api/auth/logout', d:'Révoquer la session courante', auth:true },
+  { m:'POST', p:'/api/auth/password', d:'Changer le mot de passe', auth:true, body:{ password:'nouveau1234' } },
+  { m:'GET',  p:'/api/auth/verify?token=', d:'Vérifier l’e-mail (jeton reçu par mail, 24 h)', body:null },
+  { m:'POST', p:'/api/auth/resend-verification', d:'Renvoyer le lien de vérification', auth:true },
+  { m:'POST', p:'/api/auth/forgot', d:'Mot de passe oublié (réponse identique email connu/inconnu)', body:{ email:'camille@studio9.fr' } },
+  { m:'GET',  p:'/api/auth/reset/', d:'Valider un jeton de reset (renvoie l’e-mail masqué)', body:null },
+  { m:'POST', p:'/api/auth/reset', d:'Appliquer le nouveau mot de passe + révoquer les sessions', body:{ token:'', password:'motdepasse123' } },
+  { m:'POST', p:'/api/stripe/checkout', d:'Session de paiement (abonnement ou pack)', auth:true, body:{ plan:'creator_month', promo:'' } },
+  { m:'POST', p:'/api/stripe/portal', d:'Portail de gestion de l’abonnement', auth:true },
+  { m:'POST', p:'/api/stripe/cancel', d:'Résilier en fin de période (ou rétrograder en mock)', auth:true },
+  { m:'POST', p:'/api/stripe/webhook', d:'Webhook Stripe (seule source de vérité des crédits)', raw:true },
+  { m:'POST', p:'/api/video/generate', d:'Lancer un rendu (débité en crédits)', auth:true, body:{ prompt:'Une bouteille de kombucha artisanale sur une table en chêne, lumière du matin', style:'cinematic', ratio:'9:16', duration:15 } },
+  { m:'GET',  p:'/api/video/', d:'État d’un job (poll)', auth:true },
+  { m:'GET',  p:'/api/me', d:'Profil + crédits + plan', auth:true },
+  { m:'GET',  p:'/api/jobs', d:'Historique des rendus', auth:true },
+  { m:'POST', p:'/api/credits', d:'Créditer manuellement (admin/démo)', auth:true, body:{ amount:100 } },
+];
+let cur = ROUTES[0];
+
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c]));
+
+function renderRoutes() {
+  $('#routes').innerHTML = ROUTES.map((r, i) => `
+    <div class="route ${r === cur ? 'sel' : ''}" data-i="${i}">
+      <span class="m ${r.m}">${r.m}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.p)}${r.p.endsWith('/') ? ':id' : ''}</span>
+    </div>`).join('');
+  $('#routes').querySelectorAll('.route').forEach((el) => {
+    el.onclick = () => select(ROUTES[+el.dataset.i]);
+  });
+}
+
+function select(r) {
+  cur = r;
+  renderRoutes();
+  $('#cur-method').className = 'm ' + r.m;
+  $('#cur-method').textContent = r.m;
+  $('#url').value = r.p;
+  const box = $('#params');
+  if (r.body) {
+    box.innerHTML = `<label>Corps JSON</label><textarea id="body-in" spellcheck="false"></textarea>
+      <p class="hint">${esc(r.d)}${r.auth ? ' · <b>Authorization: Bearer</b> requis' : ''}</p>`;
+    $('#body-in').value = JSON.stringify(r.body, null, 2);
+  } else {
+    box.innerHTML = `<p class="hint" style="margin:0 0 12px">${esc(r.d)}${r.auth ? ' · <b>Authorization: Bearer</b> requis' : ''}${r.raw ? ' · corps brut (signature Stripe)' : ''}</p>`;
+  }
+  updateCurl();
+}
+
+/* --------------------------- coloration --------------------------- */
+function pretty(obj) {
+  const json = JSON.stringify(obj, null, 2);
+  return esc(json).replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g, (m) => {
+    let cls = 'n';
+    if (/^"/.test(m)) cls = /:$/.test(m) ? 'k' : 's';
+    else if (/true|false/.test(m)) cls = 'b';
+    else if (/null/.test(m)) cls = 'nl';
+    return `<span class="${cls}">${m}</span>`;
+  });
+}
+
+/* ----------------------------- état ----------------------------- */
+function paintAuth() {
+  $('#tok-state').textContent = token ? token.slice(0, 12) + '…' : 'aucun';
+  $('#auth-pill').textContent = token ? 'authentifié' : 'anonyme';
+  $('#auth-pill').className = 'pill' + (token ? ' live' : '');
+}
+async function paintMe() {
+  if (!token) { $('#cr-state').textContent = '—'; $('#plan-state').textContent = '—'; return; }
+  try {
+    const r = await fetch(BASE + '/api/me', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) throw 0;
+    const u = await r.json();
+    $('#cr-state').textContent = u.credits;
+    $('#plan-state').textContent = u.plan;
+  } catch { $('#cr-state').textContent = '?'; $('#plan-state').textContent = '?'; }
+}
+async function paintHealth() {
+  try {
+    const r = await fetch(BASE + '/api/health');
+    const h = await r.json();
+    $('#dot').classList.add('on');
+    $('#mode-pill').textContent = 'serveur en ligne';
+    $('#mode-pill').className = 'pill live';
+    $('#h-db').textContent = h.db;
+    for (const k of ['stripe','video','llm','tts']) $('#h-' + k).textContent = h.mock[k] ? 'mock' : 'live';
+  } catch {
+    $('#dot').classList.remove('on');
+    $('#mode-pill').textContent = 'hors ligne';
+    $('#mode-pill').className = 'pill';
+    $('#same-origin-warn').hidden = location.protocol !== 'file:';
+  }
+}
+$('#base-pill').textContent = BASE || location.host;
+
+/* ----------------------------- envoi ----------------------------- */
+function buildBody() {
+  if (!cur.body) return null;
+  const raw = $('#body-in')?.value || '';
+  try { return JSON.parse(raw); } catch { return raw; }
+}
+function updateCurl() {
+  const url = ($('#url').value || cur.p);
+  let cmd = `curl -X ${cur.m} '${BASE}${url}'`;
+  const b = buildBody();
+  if (b !== null) cmd += ` \\\n  -H 'Content-Type: application/json' \\\n  -d '${typeof b === 'string' ? b : JSON.stringify(b)}'`;
+  if (token) cmd += ` \\\n  -H 'Authorization: Bearer ${token}'`;
+  $('#curl').textContent = cmd;
+}
+$('#url').addEventListener('input', updateCurl);
+
+async function send() {
+  const path = $('#url').value.trim() || cur.p;
+  const url = BASE + (path.startsWith('http') ? '' : path);
+  const headers = {};
+  let body;
+  if (cur.body) {
+    const b = buildBody();
+    if (typeof b === 'string') { body = b; headers['Content-Type'] = 'application/json'; }
+    else { body = JSON.stringify(b); headers['Content-Type'] = 'application/json'; }
+  }
+  if (token) headers.Authorization = 'Bearer ' + token;
+
+  const btn = $('#send'); btn.disabled = true; btn.textContent = '…';
+  const t0 = performance.now();
+  try {
+    const r = await fetch(url, { method: cur.m, headers, body: cur.m === 'GET' ? undefined : body });
+    const ms = Math.round(performance.now() - t0);
+    const txt = await r.text();
+    let data; try { data = JSON.parse(txt); } catch { data = txt; }
+    $('#status').textContent = r.status + ' ' + (r.statusText || '');
+    $('#status').className = 'code' + (r.ok ? '' : ' bad');
+    $('#ms').textContent = ms + ' ms';
+    $('#body').innerHTML = `<pre>${typeof data === 'string' ? esc(data) : pretty(data)}</pre>`;
+    // jeton capté automatiquement sur login/register
+    if (data && data.token) { token = data.token; localStorage.setItem(TOK_KEY, token); paintAuth(); await paintMe(); }
+    if (path.startsWith('/api/auth/logout')) { token = ''; localStorage.removeItem(TOK_KEY); paintAuth(); paintMe(); }
+    // rafraîchir le bandeau de session après toute route qui bouge les crédits/le plan
+    else if (token && /\/api\/(stripe\/checkout|video\/generate|credits|me|auth\/me)/.test(path)) paintMe();
+  } catch (e) {
+    $('#status').textContent = 'erreur réseau';
+    $('#status').className = 'code bad';
+    $('#ms').textContent = '';
+    $('#body').innerHTML = `<div class="empty">${esc(String(e.message || e))}<br><br>
+      Le serveur tourne-t-il ? <code>cd server && npm start</code> puis <code>http://localhost:8787/api.html</code></div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Envoyer ▸';
+  }
+}
+$('#send').onclick = send;
+$('#copy-body').onclick = async (e) => {
+  const t = $('#body').innerText; if (!t) return;
+  try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copié !'; setTimeout(() => e.target.textContent = 'Copier', 1200); } catch {}
+};
+$('#btn-copy-tok').onclick = async (e) => {
+  if (!token) return;
+  try { await navigator.clipboard.writeText(token); e.target.textContent = 'Copié !'; setTimeout(() => e.target.textContent = 'Copier', 1200); } catch {}
+};
+$('#btn-forget').onclick = () => { token = ''; localStorage.removeItem(TOK_KEY); paintAuth(); paintMe(); };
+$('#btn-login-demo').onclick = async () => {
+  const r = await fetch(BASE + '/api/auth/login', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'camille@studio9.fr', password: 'lumeo1234' }),
+  }).catch(() => null);
+  if (!r || !r.ok) return alert('Compte démo absent : crée-le avec POST /api/auth/register.');
+  const d = await r.json();
+  token = d.token; localStorage.setItem(TOK_KEY, token); paintAuth(); await paintMe();
+  $('#body').innerHTML = `<pre>${pretty({ ok: true, message: 'Connecté en démo', token: token.slice(0, 16) + '…', user: d.user })}</pre>`;
+  $('#status').textContent = r.status + ' OK'; $('#status').className = 'code';
+};
+
+/* ----------------------------- init ----------------------------- */
+paintAuth();
+renderRoutes();
+select(cur);
+paintHealth();
+paintMe();
+setInterval(paintHealth, 15000);
+</script>
+</body>
+</html>

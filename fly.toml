@@ -1,0 +1,41 @@
+# Déploiement sur Fly.io : `fly launch --copy-config --now`
+app = "lumeo"
+primary_region = "cdg"   # Paris
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  AI_MODE = "free"
+  SEED_DEMO = "0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 60
+    soft_limit = 40
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "20s"
+  method = "GET"
+  path = "/api/health"
+
+[[vm]]
+  memory = "1gb"      # FFmpeg a besoin de RAM sur les rendus longs
+  cpu_kind = "shared"
+  cpus = 1
+
+# Les vidéos rendues doivent persister : `fly volumes create lumeo_out --size 5`
+[mounts]
+  source = "lumeo_out"
+  destination = "/app/server/out"

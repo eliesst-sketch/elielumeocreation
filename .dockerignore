@@ -1,0 +1,8 @@
+server/node_modules
+server/data
+server/out
+server/cache
+**/*.standalone.html
+node_modules
+.git
+*.mp4
