@@ -17,7 +17,9 @@ RUN cd server && npm ci --omit=dev
 
 # code applicatif (le serveur sert aussi le front : ../)
 COPY server ./server
-COPY *.html *.css *.js ./ 2>/dev/null || true
+# Les pages HTML à la racine. `COPY *.css *.js ./` ferait échouer le build si aucun
+# fichier ne correspond (il n'y en a plus à la racine) : on ne copie que le HTML.
+COPY *.html ./
 COPY css ./css
 COPY js ./js
 
