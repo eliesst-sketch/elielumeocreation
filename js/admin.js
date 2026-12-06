@@ -471,6 +471,14 @@ async function loadRealData() {
   FUNNEL.push({ label: 'Essai → payant', v: data.totals.payingUsers });
   FUNNEL.push({ label: 'Abonnés actifs aujourd’hui', v: data.totals.subscribers });
 
+  const ctag = document.getElementById('cohort-tag');
+  if (ctag) {
+    const n = Array.isArray(data.cohorts) ? data.cohorts.length : 0;
+    ctag.textContent = n
+      ? `${n} cohorte${n > 1 ? 's' : ''} · taux à M0`
+      : 'aucune cohorte';
+  }
+
   const mtag = document.getElementById('moves-tag');
   if (mtag) mtag.textContent = data.totals.payments ? `${data.totals.payments} paiement(s)` : 'aucun paiement';
 

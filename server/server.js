@@ -79,8 +79,9 @@ let AI_MODE = process.env.AI_MODE
 /* AI_MODE=paid sans FAL_KEY : on le dit au lieu de laisser chaque rendu échouer.
    Le serveur reste debout et bascule sur le pipeline gratuit (ou mock). */
 const FAL_MODEL = process.env.FAL_MODEL || 'fal-ai/kling-video/v1/standard/text-to-video';
-if (ENV.FAL_KEY && !ENV.FAL_KEY.includes(':')) {
-  console.error('[ia] FAL_KEY a un format inattendu : fal attend « key_id:key_secret ».');
+if (ENV.FAL_KEY && !ENV.FAL_KEY.includes(':') && !/^[a-f0-9]{32}$/i.test(ENV.FAL_KEY)) {
+  console.error('[ia] FAL_KEY a un format inattendu : fal attend « key_id:key_secret » '
+    + 'ou un jeton de 32 caractères hexadécimaux (clé créée depuis le dashboard fal).');
   console.error('[ia] → les appels renverront 401. Clés : https://fal.ai/dashboard/keys');
 }
 if (AI_MODE === 'paid' && !ENV.FAL_KEY && !ENV.REPLICATE_API_TOKEN) {

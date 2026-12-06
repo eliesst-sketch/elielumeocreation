@@ -87,7 +87,7 @@ function validate() {
   ok = mark($('a-password'), signup ? pwScore(pw) >= 2 && pw.length >= 8 : pw.length >= 1) && ok;
   if (signup) {
     ok = mark($('a-confirm'), $('a-confirm').value === pw && pw.length > 0) && ok;
-    if (!$('a-terms').checked) { showMsg('Tu dois accepter les CGU pour continuer.', 'err'); ok = false; }
+    if (!$('a-terms').checked) { showMsg('Tu dois accepter les CGV et la politique de confidentialité pour continuer.', 'err'); ok = false; }
   }
   return ok;
 }
