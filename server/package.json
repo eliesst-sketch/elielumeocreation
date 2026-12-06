@@ -9,7 +9,8 @@
     "start": "node --env-file-if-exists=.env server.js",
     "stripe:listen": "stripe listen --forward-to localhost:8787/api/stripe/webhook",
     "preflight": "node preflight.js",
-    "stripe:test": "node tools/stripe-webhook-test.js"
+    "stripe:test": "node tools/stripe-webhook-test.js",
+    "check": "node check-deploy.js"
   },
   "dependencies": {
     "compression": "^1.7.5",

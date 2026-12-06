@@ -144,7 +144,32 @@ de réception**, pas dans les spams.
 
 ---
 
-## Contrôle de sécurité après la mise en ligne (2 min)
+## Le contrôle automatique (30 secondes)
+
+Après chaque déploiement, lance :
+
+```bash
+cd server && node check-deploy.js https://elielumeocreation.com
+```
+
+Il vérifie 16 points sans rien modifier et sans consommer de crédit : pages, API, sécurité
+(fuites de fichiers), protections d'accès, et l'état réel de fal/Stripe/OpenAI. Il sort en
+code 1 si un point critique échoue.
+
+Exemple de sortie sur l'environnement local :
+
+```
+✔ Page d’accueil — 200 en 50 ms
+✔ API /api/health — ia=paid
+✔ Moteur vidéo — fal.ai actif
+⚠ Paiement — Stripe en mode mock — aucun encaissement possible
+✔ Sécurité — base de données et code source inaccessibles
+✔ API admin protégée — HTTP 401 sans jeton
+```
+
+---
+
+## Contrôle de sécurité manuel (2 min)
 
 Ces URL doivent **toutes** répondre `404` en production. Si l'une répond `200`, le site
 expose tes données : coupe le service et signale-le immédiatement.
