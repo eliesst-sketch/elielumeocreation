@@ -144,6 +144,24 @@ de réception**, pas dans les spams.
 
 ---
 
+## Contrôle de sécurité après la mise en ligne (2 min)
+
+Ces URL doivent **toutes** répondre `404` en production. Si l'une répond `200`, le site
+expose tes données : coupe le service et signale-le immédiatement.
+
+```bash
+for U in /server/data/db.json /server/server.js /server/.env /server/package.json; do
+  printf "%-26s → " "$U"; curl -s -o /dev/null -w "%{http_code}\n" "https://elielumeocreation.com$U"
+done
+```
+
+| Réponse attendue | Signification |
+|---|---|
+| `404` partout | ✔ correct |
+| `200` sur `db.json` | **toute la base clients est téléchargeable** — critique |
+
+---
+
 ## Si ça casse : les 5 pannes les plus probables
 
 | Symptôme | Cause | Solution |

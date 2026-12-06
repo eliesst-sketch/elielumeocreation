@@ -202,7 +202,27 @@ if (CORS_ORIGIN) {
 
 app.use('/out', express.static(path.join(__dirname, 'out'), { maxAge: '1h' }));
 app.use('/cache', express.static(path.join(__dirname, 'cache'), { maxAge: '1d' }));
-app.use(express.static(ROOT, { extensions: ['html'] }));
+
+/* FAILLE CORRIGÉE : ROOT est le dossier parent, qui contient aussi `server/`.
+   Sans ce garde-fou, /server/data/db.json (toute la base clients) et
+   /server/server.js (le code source) étaient téléchargeables en HTTP.
+   Tout chemin commençant par server/, data/, .git, ou un fichier .env est refusé. */
+const BLOCKED = /(^|\/)(server|data|\.git|\.env|node_modules)(\/|$)|(^|\/)\.|\.env$/i;
+app.use((req, res, next) => {
+  let p;
+  try { p = decodeURIComponent(req.path); } catch { return res.status(400).end(); }
+  if (BLOCKED.test(p)) return res.status(404).type('text/plain').send('Not found');
+  next();
+});
+
+app.use(express.static(ROOT, {
+  extensions: ['html'],
+  dotfiles: 'deny',
+  setHeaders: (res, filePath) => {
+    /* ceinture et bretelles : même si un fichier interdit était servi, on le refuse */
+    if (BLOCKED.test(filePath)) res.status(404).end();
+  },
+}));
 
 /* Un 429 insufficient_quota (compte sans crédit) ne se répare pas en réessayant :
    on bascule sur le script de secours et on prévient une seule fois. */
