@@ -75,3 +75,46 @@ encore, dans cet ordre d'importance :
    peut sortir (le site bascule en mode secours « images animées »).
 
 Le domaine, lui, est la partie la plus simple et la moins chère de l'ensemble.
+
+
+---
+
+# Mise à jour — ce que tu dois faire, précisément
+
+## Le domaine n'est toujours pas pris
+
+Vérifié à l'instant : `elielumeocreation.com` **et** `.fr` → aucun enregistrement, aucun
+DNS. Il est donc encore libre. C'est toi qui l'achètes : je ne peux pas payer à ta place.
+
+## La marche à suivre chez Infomaniak (recommandé : l'e-mail gratuit est inclus)
+
+1. Va sur **infomaniak.com/fr/domaines** → tape `elielumeocreation.com` → **Ajouter au panier**.
+2. Prends **1 an** pour commencer, coche le **renouvellement automatique**.
+3. Fais pareil avec `elielumeocreation.fr` (optionnel, pour protéger la marque).
+4. Paie. Le domaine est actif **immédiatement** (le `.fr` prend jusqu'à 30 jours de
+   validation Afnic, mais fonctionne entre-temps).
+5. Dans le Manager : **Domaine → Connecter un service → Mail Starter (gratuit)** →
+   crée l'adresse **`hello@elielumeocreation.com`**.
+
+## Prix réels chez Infomaniak (relevés en décembre 2026)
+
+| Extension | 1ʳᵉ année | Renouvellement | Inclus |
+|---|---|---|---|
+| `.com` | 9,90 € HT (promo) | 12,19 € HT/an | 1 adresse e-mail + 1 page web + DNSSEC + WHOIS masqué |
+| `.fr` | 5,10 € HT (promo) | 7,00 € HT/an | idem + protection Afnic native |
+
+Soit **≈ 15 € la première année pour les deux**, et **≈ 19 €/an** ensuite.
+Pas de hausse cachée au renouvellement : le tarif affiché est le tarif durable.
+
+## Le piège à éviter
+
+N'active **pas** l'hébergement web Infomaniak (5,75 €/mois) : ton site tourne sur Render
+(Node + FFmpeg + disque), pas sur un hébergement mutualisé PHP. Tu paierais deux fois
+pour rien. Le `Starter` gratuit (10 Mo, HTML statique) ne peut pas faire tourner ton site
+non plus — il ne sert qu'à la page d'attente éventuelle.
+
+## Après l'achat
+
+Dis-moi simplement « c'est fait ». Je vérifie le domaine, puis je te donne les
+enregistrements DNS exacts à créer chez Infomaniak pour brancher Render dessus
+(un `CNAME` pour `www`, un `A`/`ALIAS` pour la racine).
