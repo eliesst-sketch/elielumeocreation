@@ -57,11 +57,36 @@
     probe,
     get online() { return online; },
 
-    /** Crée une session de paiement Stripe (ou mock côté serveur) */
-    async checkout(plan) {
+    /**
+     * Démarre un paiement.
+     * `/api/stripe/pay` accepte un visiteur non connecté : le compte est créé
+     * automatiquement par le webhook après le paiement (l'acheteur n'a pas à
+     * s'inscrire avant d'acheter).
+     */
+    async pay(plan) {
       if (!(await probe())) return null;
-      try { return await post('/api/stripe/checkout', { plan }); }
-      catch (e) { console.warn('[api] checkout', e); return null; }
+      try { return await post('/api/stripe/pay', { plan }); }
+      catch (e) {
+        if (String(e.message) === 'login_required') {
+          // le checkout décide quoi faire (le visiteur peut souvent payer sans compte)
+          return { loginRequired: true };
+        }
+        console.warn('[api] pay', e);
+        return null;
+      }
+    },
+
+    /** Ancien nom conservé pour le reste du site */
+    async checkout(plan) { return this.pay(plan); },
+
+    /** État d'une session de paiement (confirmation au retour de Stripe) */
+    async session(id) {
+      if (!(await probe())) return null;
+      try {
+        const r = await fetch('/api/stripe/session/' + encodeURIComponent(id), { headers: authHeaders() });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch { return null; }
     },
 
     /** Lance un rendu vidéo réel (poll l'avancement) */

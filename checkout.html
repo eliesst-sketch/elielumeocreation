@@ -67,16 +67,16 @@
           <div class="grid2">
             <div class="field">
               <label>Prénom</label>
-              <input id="f-first" value="Camille" autocomplete="given-name">
+              <input id="f-first" autocomplete="given-name" placeholder="Camille">
             </div>
             <div class="field">
               <label>Nom</label>
-              <input id="f-last" value="Martin" autocomplete="family-name">
+              <input id="f-last" autocomplete="family-name" placeholder="Martin">
             </div>
           </div>
           <div class="field">
             <label>E-mail <span style="color:var(--muted-2);font-weight:400">(reçu + accès)</span></label>
-            <input id="f-email" value="camille@studio9.fr" type="email" autocomplete="email">
+            <input id="f-email" type="email" autocomplete="email" placeholder="ton@email.fr">
             <span class="msg">Adresse e-mail invalide</span>
           </div>
           <div class="field">
@@ -88,7 +88,7 @@
           </div>
           <div class="field" style="margin-bottom:0">
             <label>Code postal</label>
-            <input id="f-zip" value="75011" inputmode="numeric" autocomplete="postal-code" placeholder="75011" style="max-width:180px">
+            <input id="f-zip" inputmode="numeric" autocomplete="postal-code" placeholder="75011" style="max-width:180px">
             <span class="msg">Code postal invalide</span>
           </div>
         </div>
@@ -103,55 +103,91 @@
           </span>
         </div>
         <div class="co-card-body">
-          <div class="pay-tabs" id="pay-tabs">
-            <button class="on" data-pay="card">Carte</button>
-            <button data-pay="sepa">SEPA</button>
-            <button data-pay="paypal">PayPal</button>
-          </div>
-
-          <div id="pay-card">
-            <div class="field">
-              <label>Numéro de carte</label>
-              <div class="card-input-wrap">
-                <input id="f-card" placeholder="4242 4242 4242 4242" inputmode="numeric" autocomplete="cc-number" maxlength="19">
-                <span class="card-brand">
-                  <span class="cb visa" id="cb-visa">VISA</span>
-                  <span class="cb mc" id="cb-mc">MC</span>
-                  <span class="cb amex" id="cb-amex">AMEX</span>
-                </span>
-              </div>
-              <span class="msg">Numéro de carte invalide</span>
+          <!-- Aucune donnée de carte n'est collectée ici. Avec serveur, le bouton
+               « Payer » redirige vers la page Stripe hébergée, seule habilitée à
+               saisir un numéro de carte. Le bloc « co-sim » ne sert qu'à l'aperçu
+               local (site ouvert sans API). -->
+          <div id="co-sim" style="display:none">
+            <div class="pay-tabs" id="pay-tabs">
+              <button class="on" data-pay="card">Carte</button>
+              <button data-pay="sepa">SEPA</button>
+              <button data-pay="paypal">PayPal</button>
             </div>
-            <div class="grid2">
+
+            <div id="pay-card">
               <div class="field">
-                <label>Expiration</label>
-                <input id="f-exp" placeholder="MM / AA" inputmode="numeric" autocomplete="cc-exp" maxlength="7">
-                <span class="msg">Date invalide</span>
+                <label>Numéro de carte</label>
+                <div class="card-input-wrap">
+                  <input id="f-card" placeholder="4242 4242 4242 4242" inputmode="numeric" autocomplete="cc-number" maxlength="19">
+                  <span class="card-brand">
+                    <span class="cb visa" id="cb-visa">VISA</span>
+                    <span class="cb mc" id="cb-mc">MC</span>
+                    <span class="cb amex" id="cb-amex">AMEX</span>
+                  </span>
+                </div>
+                <span class="msg">Numéro de carte invalide</span>
               </div>
+              <div class="grid2">
+                <div class="field">
+                  <label>Expiration</label>
+                  <input id="f-exp" placeholder="MM / AA" inputmode="numeric" autocomplete="cc-exp" maxlength="7">
+                  <span class="msg">Date invalide</span>
+                </div>
+                <div class="field">
+                  <label>CVC</label>
+                  <input id="f-cvc" placeholder="123" inputmode="numeric" autocomplete="cc-csc" maxlength="4" type="password">
+                  <span class="msg">CVC invalide</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="pay-sepa" style="display:none">
               <div class="field">
-                <label>CVC</label>
-                <input id="f-cvc" placeholder="123" inputmode="numeric" autocomplete="cc-csc" maxlength="4" type="password">
-                <span class="msg">CVC invalide</span>
+                <label>IBAN</label>
+                <input id="f-iban" placeholder="FR76 3000 6000 0112 3456 7890 189" style="text-transform:uppercase">
+                <span class="msg">IBAN invalide</span>
+              </div>
+              <div class="field" style="margin-bottom:0">
+                <label>Titulaire du compte</label>
+                <input id="f-holder" placeholder="Nom du titulaire">
               </div>
             </div>
+
+            <div id="pay-paypal" style="display:none">
+              <div style="padding:18px;border-radius:12px;border:1px dashed var(--line-2);text-align:center;font-size:13px;color:var(--muted)">
+                Tu seras redirigé vers PayPal après validation.<br>
+                <span style="font-size:11.5px;color:var(--muted-2)">Aperçu local — aucun compte n'est débité.</span>
+              </div>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin:14px 0 0">
+              Aperçu sans serveur : aucun paiement n'est réellement effectué.
+            </p>
           </div>
 
-          <div id="pay-sepa" style="display:none">
-            <div class="field">
-              <label>IBAN</label>
-              <input id="f-iban" placeholder="FR76 3000 6000 0112 3456 7890 189" style="text-transform:uppercase">
-              <span class="msg">IBAN invalide</span>
-            </div>
-            <div class="field" style="margin-bottom:0">
-              <label>Titulaire du compte</label>
-              <input id="f-holder" value="Camille Martin">
-            </div>
-          </div>
-
-          <div id="pay-paypal" style="display:none">
-            <div style="padding:18px;border-radius:12px;border:1px dashed var(--line-2);text-align:center;font-size:13px;color:var(--muted)">
-              Tu seras redirigé vers PayPal après validation.<br>
-              <span style="font-size:11.5px;color:var(--muted-2)">Simulé dans cette maquette.</span>
+          <div id="co-real" style="display:none">
+            <div class="pay-real">
+              <div class="pay-real-brands" aria-hidden="true">
+                <span class="cb visa">VISA</span>
+                <span class="cb mc">MC</span>
+                <span class="cb amex">AMEX</span>
+              </div>
+              <h3 id="co-real-title">Paiement sécurisé par Stripe</h3>
+              <p>
+                Tu saisis tes informations sur la page de paiement : elles
+                <b>ne passent jamais par ce site</b>.
+              </p>
+              <ul class="pay-real-list">
+                <li>Visa, Mastercard, American Express</li>
+                <li>Prélèvement SEPA (si activé sur le compte)</li>
+                <li>Authentification bancaire (3-D Secure)</li>
+                <li>Reçu téléchargeable immédiatement</li>
+              </ul>
+              <div class="pay-real-guest" id="co-guest">
+                <span>Tu as déjà un compte ?</span>
+                <a href="login.html?next=checkout">Se connecter</a>
+                <span class="sep">·</span>
+                <span>Sinon, un compte est créé automatiquement après le paiement.</span>
+              </div>
             </div>
           </div>
 
@@ -202,7 +238,7 @@
       <div id="sum-addon-line" style="display:none"><span>Pack 100 crédits</span><b>15,00 €</b></div>
       <div class="discount" id="sum-promo-line" style="display:none"><span>Code LUMEO20 (−20 %)</span><b id="sum-promo-val">−5,80 €</b></div>
       <div><span>Frais de service</span><b>0,00 €</b></div>
-      <div id="sum-vat-line"><span>TVA (20 %)</span><b id="sum-vat">5,80 €</b></div>
+      <div id="sum-vat-line"><span>TVA non applicable — art. 293 B du CGI</span><b id="sum-vat">—</b></div>
     </div>
 
     <div class="sum-total"><span>Total dû aujourd'hui</span><b id="sum-total">34,80 €</b></div>
@@ -220,15 +256,9 @@
       <div><span class="ck">✓</span> Crédits disponibles immédiatement</div>
     </div>
 
-    <div class="sum-testi">
-      <div class="stars">★★★★★</div>
-      <p>« J'ai produit mes 6 premières pubs le premier soir. Le prix était remboursé avant la fin de la semaine. »</p>
-      <small>Thomas D. — agence, Lyon</small>
-    </div>
-
-    <div class="demo-flag">
+    <div class="demo-flag" id="demo-flag" style="display:none">
       <span>⚠</span>
-      <span>Mode démo : carte de test <b>4242 4242 4242 4242</b>. Aucun débit réel, aucune donnée envoyée.</span>
+      <span>Aperçu local, sans serveur : aucun paiement n'est effectué.</span>
     </div>
   </aside>
 </div>
@@ -256,7 +286,10 @@
       <a href="app.html" class="btn btn-primary" onclick="grantCredits()">Ouvrir le studio →</a>
       <button class="btn btn-ghost" onclick="toast('Facture PDF téléchargée (démo)', 'ok')">Télécharger la facture</button>
     </div>
-    <p style="font-size:11.5px;color:var(--muted-2);margin-top:18px">Un reçu a été envoyé à l'adresse indiquée. Tu peux annuler depuis Abonnement &amp; crédits.</p>
+    <p style="font-size:11.5px;color:var(--muted-2);margin-top:18px" id="rc-note">
+      Tes crédits sont disponibles immédiatement. Tu peux annuler à tout moment depuis
+      <a href="app.html" style="color:inherit">Abonnement &amp; crédits</a>.
+    </p>
   </div>
 </div>
 

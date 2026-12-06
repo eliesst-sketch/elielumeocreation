@@ -210,3 +210,53 @@ done
   elle ne survit **pas** à une suppression du service. Fais un export régulier
   (`admin.html` → Export CSV) et migre vers Postgres quand tu dépasses ~500 comptes.
 - `SEED_DEMO=0` est déjà positionné : aucun compte de démonstration n'est créé en prod.
+
+---
+
+## Paiement : ce qui a été ajouté (décembre 2026)
+
+Le tunnel de paiement a été revu pour supprimer les causes d'échec réelles.
+
+**1. Payer sans créer de compte.** `checkout.html` n'est plus réservé aux
+utilisateurs connectés. Le webhook Stripe crée le compte à partir de l'e-mail
+saisi chez Stripe, crédite les crédits, et envoie un lien de définition de mot
+de passe (via Resend).
+
+**2. Aucune donnée de carte ne transite par le site.** Les champs carte/IBAN ne
+sont plus affichés : le bouton « Payer » redirige vers la page Stripe hébergée.
+En mode aperçu local (sans serveur), un panneau de démonstration s'affiche avec
+un avertissement explicite.
+
+**3. Le reçu dit la vérité.** Au retour de Stripe, le site interroge
+`GET /api/stripe/session/:id` : si Stripe n'a pas encaissé (`payment_status`
+≠ `paid`), l'écran de succès n'est **pas** affiché. Plus de « paiement confirmé »
+sur un paiement en attente.
+
+**4. Paiement orphelin tracé.** Une session payée sans e-mail ni compte est
+enregistrée en base avec `status = 'orphan'` et une ligne dans les logs — plus
+d'argent encaissé dans le vide sans trace.
+
+**5. Prix nets, sans TVA.** Franchise en base (art. 293 B du CGI) : la ligne TVA
+affiche « TVA non applicable » et le total est le prix net. Aucun « TTC ».
+
+### Ce qu'il te reste à faire côté Stripe
+
+| Étape | Où | Valeur |
+|---|---|---|
+| Clé secrète | Stripe → Developers → API keys | `sk_test_…` (puis `sk_live_…` après vérification d'identité) |
+| Webhook | Stripe → Developers → Webhooks → Add endpoint | URL : `https://elielumeocreation.com/api/stripe/webhook` |
+| Événements à cocher | sur ce webhook | `checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted` |
+| Secret de signature | affiché après création du webhook | `whsec_…` → variable `STRIPE_WEBHOOK_SECRET` |
+
+Sans le webhook, l'argent est encaissé mais **aucun crédit n'est livré** : c'est
+la variable la plus importante du projet.
+
+### Test de bout en bout, sans argent réel
+
+```bash
+cd server
+STRIPE_SECRET_KEY=sk_test_… STRIPE_WEBHOOK_SECRET=whsec_… npm run stripe:test
+```
+
+7 scénarios signés HMAC : checkout, rejeu (idempotence), première facture,
+renouvellement, client inconnu, résiliation, signature invalide.

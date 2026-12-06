@@ -15,7 +15,10 @@
 
   // ── garde ──
   const page = location.pathname.split('/').pop() || 'index.html';
-  const guarded = ['app.html', 'app.standalone.html', 'checkout.html', 'checkout.standalone.html'];
+  /* checkout.html n'est VOLONTAIREMENT pas protégé : on n'oblige pas un visiteur
+     à créer un compte avant de payer (c'est le premier facteur d'abandon).
+     Le compte est créé par le webhook Stripe après le paiement. */
+  const guarded = ['app.html', 'app.standalone.html', 'checkout.standalone.html'];
   if (guarded.includes(page) && !token) {
     const standalone = page.endsWith('.standalone.html');
     const target = standalone ? 'login.standalone.html' : 'login.html';
@@ -23,23 +26,24 @@
     return;
   }
 
-  if (!user) {
-    user = { email: 'camille@studio9.fr', name: 'Camille Martin' };
-    try { localStorage.setItem('lumeo_user', JSON.stringify(user)); } catch {}
-  }
+  /* Visiteur non connecté : on ne fabrique AUCUN nom ni e-mail de démonstration.
+     Avant, un visiteur voyait « camille@studio9.fr » pré-rempli dans le
+     formulaire de paiement — des coordonnées inventées présentées comme les
+     siennes. Les champs restent vides, à lui de les remplir. */
+  const isGuest = !user;
 
-  const initials = (user.name || 'Elie Lumeo Creation')
+  const initials = ((user && user.name) || 'Elie Lumeo Creation')
     .split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
   function hydrate() {
     const nameEl = document.getElementById('user-name');
     const avEl = document.getElementById('user-av');
-    if (nameEl) nameEl.textContent = user.name;
-    if (avEl) avEl.textContent = initials || 'LU';
+    if (nameEl && user) nameEl.textContent = user.name;
+    if (avEl) avEl.textContent = user ? (initials || 'LU') : '—';
 
     // pré-remplissage du checkout
     const email = document.getElementById('f-email');
-    if (email && !email.dataset.touched) {
+    if (email && user && !email.dataset.touched) {
       email.value = user.email;
       const [first, ...rest] = (user.name || '').split(' ');
       const f = document.getElementById('f-first');

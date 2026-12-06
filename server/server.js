@@ -430,6 +430,80 @@ app.post('/api/stripe/checkout', requireUser, safe(async (req, res) => {
   res.json({ mock: false, id: session.id, url: session.url });
 }));
 
+/**
+ * Démarre le paiement.
+ *
+ * Deux chemins selon que l'utilisateur est connecté ou non :
+ *   - connecté  → session Stripe liée à son compte (metadata.user_id) ;
+ *   - visiteur  → session Stripe sans compte ; le compte est créé et rattaché
+ *                 par le webhook (checkout.session.completed → customer_details.email).
+ *
+ * C'est le parcours qui compte : imposer une inscription AVANT le paiement fait
+ * perdre la majorité des acheteurs.
+ */
+app.post('/api/stripe/pay', async (req, res) => {
+  const { plan = 'creator_month' } = req.body || {};
+  const price = PLAN_PRICES[plan];
+  if (!price) return res.status(400).json({ error: 'unknown_plan' });
+
+  // utilisateur éventuellement connecté (token facultatif)
+  const token = tokenOf(req);
+  const me = token ? await store.userByToken(token) : null;
+
+  const isSubscription = plan.startsWith('creator') || plan.startsWith('studio');
+
+  if (MOCK.stripe) {
+    if (!me) return res.status(401).json({ error: 'login_required', hint: 'paiement simulé : connecte-toi pour créditer le compte de démonstration' });
+    const id = 'cs_test_' + crypto.randomBytes(8).toString('hex');
+    const credits = await credit(me.id, price.credits, `mock_pay:${id}`);
+    await store.addPayment({ userId: me.id, plan, amount: price.amount, provider: 'mock', externalId: id, demo: true });
+    console.log(`[stripe:mock] ${me.email} → ${plan} (+${price.credits} crédits)`);
+    return res.json({ mock: true, id, credits, url: `/checkout.html?success=1&mock=${id}&credits=${price.credits}` });
+  }
+
+  const session = await stripe.checkout.sessions.create({
+    mode: isSubscription ? 'subscription' : 'payment',
+    // adresse e-mail demandée par Stripe : sert à créer le compte au retour
+    ...(me ? { customer_email: me.email } : {}),
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: 'eur',
+        unit_amount: price.amount,
+        product_data: { name: price.name },
+        ...(isSubscription ? { recurring: { interval: plan.endsWith('year') ? 'year' : 'month' } } : {}),
+      },
+    }],
+    allow_promotion_codes: true,
+    client_reference_id: me ? me.id : undefined,
+    metadata: { plan, ...(me ? { user_id: me.id } : {}) },
+    subscription_data: isSubscription ? { metadata: { plan, ...(me ? { user_id: me.id } : {}) } } : undefined,
+    success_url: `${ENV.PUBLIC_URL}/checkout.html?success=1&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${ENV.PUBLIC_URL}/checkout.html?canceled=1`,
+  });
+
+  console.log(`[stripe] session ${session.id} · ${me ? me.email : 'visiteur'} · ${plan}`);
+  res.json({ mock: false, id: session.id, url: session.url, guest: !me });
+});
+
+/** État d'une session de paiement, pour afficher la confirmation au retour */
+app.get('/api/stripe/session/:id', async (req, res) => {
+  const id = String(req.params.id || '');
+  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return res.status(400).json({ error: 'bad_session' });
+  if (MOCK.stripe) {
+    return res.json({ paid: true, mock: true, email: null, plan: null, credits: null });
+  }
+  const s = await stripe.checkout.sessions.retrieve(id, { expand: ['subscription'] });
+  const paid = s.payment_status === 'paid' || s.status === 'complete';
+  res.json({
+    paid,
+    email: s.customer_details?.email || s.customer_email || null,
+    plan: s.metadata?.plan || null,
+    credits: PLAN_PRICES[s.metadata?.plan || '']?.credits || null,
+    mode: s.mode,
+  });
+});
+
 /** Portail client (gérer / annuler l'abonnement) */
 app.post('/api/stripe/portal', requireUser, safe(async (req, res) => {
   const user = req.user;
@@ -481,8 +555,45 @@ async function stripeWebhook(req, res) {
 
   switch (event.type) {
     case 'checkout.session.completed': {
-      const userId = obj.client_reference_id;
-      if (!userId) break;
+      /* Le compte est résolu dans cet ordre :
+         1. client_reference_id (utilisateur connecté au moment du paiement) ;
+         2. metadata.user_id ;
+         3. l'e-mail saisi chez Stripe → compte créé s'il n'existe pas.
+         Sans le point 3, un visiteur non inscrit pouvait payer sans jamais
+         recevoir ses crédits. */
+      let userId = obj.client_reference_id || obj.metadata?.user_id || null;
+      if (!userId) {
+        const buyerEmail = (obj.customer_details?.email || obj.customer_email || '').trim().toLowerCase();
+        if (!emailOk(buyerEmail)) {
+          console.error(`[stripe] session ${obj.id} sans utilisateur identifiable → crédit impossible`);
+          await store.addPayment({
+            userId: null, plan: obj.metadata?.plan || null, amount: obj.amount_total ?? 0,
+            currency: obj.currency || 'eur', provider: 'stripe', externalId: obj.id,
+            status: 'orphan',  // argent encaissé mais aucun compte à créditer → à traiter à la main
+          });
+          break;
+        }
+        let buyer = await store.findUserByEmail(buyerEmail);
+        if (!buyer) {
+          // mot de passe aléatoire : jamais devinable, l'acheteur en définit un
+          // via le lien « mot de passe oublié » envoyé juste après.
+          buyer = await store.createUser({
+            email: buyerEmail,
+            name: (obj.customer_details?.name || buyerEmail.split('@')[0]).slice(0, 80),
+            passwordHash: hashPassword(crypto.randomBytes(24).toString('hex')),
+          });
+          console.log(`[stripe] compte créé à l'achat : ${buyerEmail}`);
+          try {
+            const resetToken = await store.createToken(buyer.id, 'reset', 2);
+            const url = `${ENV.PUBLIC_URL}/login.html?reset=${resetToken}`;
+            const tpl = templates.reset(buyer.name, url);
+            await sendMail({ to: buyer.email, subject: tpl.subject, html: tpl.html, text: tpl.text });
+          } catch (e) {
+            console.warn('[stripe] mail de bienvenue non envoyé :', e.message);
+          }
+        }
+        userId = buyer.id;
+      }
       /* On ne devine plus le plan via amount_total (faux dès qu'un code promo
          est utilisé) : on le relit depuis les métadonnées de la session. */
       const planKey = obj.metadata?.plan

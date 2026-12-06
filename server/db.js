@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS payments (
   currency TEXT DEFAULT 'eur',
   provider TEXT,
   external_id TEXT,
+  status TEXT DEFAULT 'paid',  -- 'paid' | 'orphan' (aucun compte à créditer)
   created_at BIGINT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS events (
@@ -146,8 +147,8 @@ async function sqlite() {
     async listUsers(limit = 500) { return all('SELECT * FROM users ORDER BY created_at DESC LIMIT ?', limit); },
     /* ---- comptabilité : un enregistrement par paiement encaissé ---- */
     async addPayment(p) {
-      run('INSERT INTO payments (id,user_id,plan,amount,currency,provider,external_id,created_at) VALUES (?,?,?,?,?,?,?,?)',
-        uid('pay'), p.userId || null, p.plan || null, p.amount, p.currency || 'eur', p.provider || 'stripe', p.externalId || null, p.at || now());
+      run('INSERT INTO payments (id,user_id,plan,amount,currency,provider,external_id,status,created_at) VALUES (?,?,?,?,?,?,?,?,?)',
+        uid('pay'), p.userId || null, p.plan || null, p.amount, p.currency || 'eur', p.provider || 'stripe', p.externalId || null, p.status || 'paid', p.at || now());
       return true;
     },
     async listPayments(since = 0) {
@@ -256,8 +257,8 @@ async function postgres() {
     },
     /* ---- comptabilité : un enregistrement par paiement encaissé ---- */
     async addPayment(p) {
-      await pool.query('INSERT INTO payments (id,user_id,plan,amount,currency,provider,external_id,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-        [uid('pay'), p.userId || null, p.plan || null, p.amount, p.currency || 'eur', p.provider || 'stripe', p.externalId || null, p.at || now()]);
+      await pool.query('INSERT INTO payments (id,user_id,plan,amount,currency,provider,external_id,status,created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+        [uid('pay'), p.userId || null, p.plan || null, p.amount, p.currency || 'eur', p.provider || 'stripe', p.externalId || null, p.status || 'paid', p.at || now()]);
       return true;
     },
     async listPayments(since = 0) {
@@ -375,7 +376,7 @@ function jsonStore() {
     async addPayment(p) {
       const d = read();
       d.payments = d.payments || [];
-      d.payments.push({ id: uid('pay'), user_id: p.userId || null, plan: p.plan || null, amount: p.amount, currency: p.currency || 'eur', provider: p.provider || 'stripe', external_id: p.externalId || null, created_at: p.at || now() });
+      d.payments.push({ id: uid('pay'), user_id: p.userId || null, plan: p.plan || null, amount: p.amount, currency: p.currency || 'eur', provider: p.provider || 'stripe', external_id: p.externalId || null, status: p.status || 'paid', created_at: p.at || now() });
       write(d);
       return true;
     },

@@ -17,6 +17,9 @@ const state = {
 };
 
 const tr = (fr) => (window.LumeoI18n ? window.LumeoI18n.t(fr) : fr);
+/* 'stripe' = vrai paiement (backend joignable) ; 'demo' = aperçu sans serveur.
+   En mode stripe, aucun champ de carte n'est affiché : Stripe les héberge. */
+let payMode = 'demo';
 const eur = (n) => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n) + ' €';
 const $ = (id) => document.getElementById(id);
 
@@ -32,7 +35,33 @@ const $ = (id) => document.getElementById(id);
 
   renderPlans();
   render();
+  setupPaymentMode();
 })();
+
+/** Bascule entre le panneau Stripe (réel) et l'aperçu local, selon le backend */
+async function setupPaymentMode() {
+  const online = window.LumeoApi ? await window.LumeoApi.probe() : false;
+  const stripeMock = window.LumeoApi && window.LumeoApi.modes ? window.LumeoApi.modes.stripe : true;
+  payMode = online ? 'stripe' : 'demo';
+
+  const sim = $('co-sim'), real = $('co-real'), flag = $('demo-flag');
+  if (sim) sim.style.display = payMode === 'demo' ? 'block' : 'none';
+  if (real) real.style.display = payMode === 'demo' ? 'none' : 'block';
+  if (flag) flag.style.display = payMode === 'demo' ? 'block' : 'none';
+  if (payMode !== 'stripe') return;
+
+  let me = null;
+  try { me = await window.LumeoApi.me(); } catch {}
+  if (me && $('co-guest')) $('co-guest').style.display = 'none';
+
+  if (stripeMock && !me && $('co-guest')) {
+    // mode simulé : sans compte, les crédits n'ont nulle part où aller
+    $('co-guest').innerHTML = '<b>Paiement simulé :</b> connecte-toi pour que les crédits soient ajoutés au compte de démonstration. <a href="login.html?next=checkout">Se connecter</a>';
+  } else if (!stripeMock && $('co-real-title')) {
+    // Stripe configuré : on ne prononce pas le nom du prestataire côté client
+    $('co-real-title').textContent = 'Paiement sécurisé';
+  }
+}
 
 /** Retour de paiement : on récupère la vérité côté serveur puis on affiche le reçu */
 async function handleReturn(p) {
@@ -46,10 +75,12 @@ async function handleReturn(p) {
   let added = Number(p.get('credits') || 0);
   let planName = PLANS[state.plan].name;
   let cycle = state.cycle;
+  let buyerEmail = '';   // renseigné par le compte connecté ou par Stripe
 
   if (window.LumeoApi && (await window.LumeoApi.probe())) {
     const me = await window.LumeoApi.me();
     if (me) {
+      buyerEmail = me.email || buyerEmail;   // compte connecté = source de vérité
       added = added || PLANS[state.plan].credits;
       planName = (me.plan ? me.plan[0].toUpperCase() + me.plan.slice(1) : planName);
       cycle = me.cycle === 'year' ? 'year' : 'month';
@@ -65,10 +96,29 @@ async function handleReturn(p) {
   const t = totals();
   const ref = p.get('mock') || p.get('session_id') || 'pi_' + Math.random().toString(36).slice(2, 12);
   $('rc-ref').textContent = ref;
-  $('rc-email').textContent = ($('f-email').value || (JSON.parse(localStorage.getItem('lumeo_user') || '{}').email)) || '—';
+
+  // Le reçu affiche ce que dit Stripe, jamais une estimation
+  buyerEmail = buyerEmail || ($('f-email') ? $('f-email').value : '') || '';
+  let payLabel = methodLabel();
+  if (p.get('session_id') && window.LumeoApi) {
+    const info = await window.LumeoApi.session(p.get('session_id'));
+    if (info) {
+      if (info.email) buyerEmail = info.email;
+      if (!info.paid) {
+        // Stripe n'a pas encaissé : on n'affiche surtout pas « payé »
+        $('co-shell').style.display = 'none';
+        toast(tr('Paiement en attente de confirmation par la banque. Recharge la page dans un instant.'), 'warn');
+        return;
+      }
+      added = added || info.credits || 0;
+      if (info.mock) payLabel = 'Paiement simulé (mode test)';
+    }
+  }
+
+  $('rc-email').textContent = buyerEmail || '—';
   $('rc-plan').textContent = `${planName} · ${tr(cycle === 'year' ? 'annuel' : 'mensuel')}`;
   $('rc-credits').textContent = '+' + (added || t.pl.credits);
-  $('rc-pay').textContent = methodLabel();
+  $('rc-pay').textContent = payLabel;
   $('rc-total').textContent = eur(t.totalTTC);
 
   $('co-shell').style.display = 'none';
@@ -150,12 +200,14 @@ function totals() {
   const addonTTC = state.addon ? 15 : 0;
   const grossTTC = subTTC + addonTTC;
   const promoOff = state.promo ? subTTC * 0.20 : 0;
+  /* TVA : franchise en base (art. 293 B du CGI) — aucun taux appliqué, les prix
+     affichés sont NETS. Les noms `*TTC` restent internes pour ne pas casser le
+     reste du fichier, mais la valeur est le prix net réellement payé. */
   const totalTTC = grossTTC - promoOff;
-  const ht = totalTTC / 1.2;
   return {
     pl, perMonth, months, subTTC, addonTTC, promoOff, totalTTC,
-    subHT: (subTTC / 1.2), addonHT: addonTTC / 1.2, promoHT: promoOff / 1.2,
-    ht, vat: totalTTC - ht,
+    subHT: subTTC, addonHT: addonTTC, promoHT: promoOff,
+    ht: totalTTC, vat: 0,
   };
 }
 
@@ -170,20 +222,20 @@ function render() {
 
   $('sum-name').textContent = 'Elie Lumeo Creation ' + pl.name;
   $('sum-cycle').textContent = tr('Abonnement') + ` ${cycleTxt} · ${pl.credits} ` + tr('vidéos / mois');
-  $('sum-plan-label').textContent = tr('Abonnement') + ` ${pl.name} · ${tr(state.cycle === 'year' ? '12 mois' : '1 mois')} ` + tr('HT');
+  $('sum-plan-label').textContent = tr('Abonnement') + ` ${pl.name} · ${tr(state.cycle === 'year' ? '12 mois' : '1 mois')}`;
   $('sum-plan-price').textContent = eur(t.subHT);
 
   $('sum-addon-line').style.display = state.addon ? 'flex' : 'none';
   $('sum-promo-line').style.display = state.promo ? 'flex' : 'none';
   if (state.promo) $('sum-promo-val').textContent = '−' + eur(t.promoHT).replace(' €', ' €');
 
-  $('sum-vat').textContent = eur(t.vat);
+  $('sum-vat').textContent = '—';  // franchise en base : aucune TVA collectée
   $('sum-total').textContent = eur(t.totalTTC);
   $('pay-btn-label').textContent = tr('Payer ') + eur(t.totalTTC);
   document.querySelectorAll('.mobile-pay .pay-label').forEach(el => el.textContent = tr('Payer ') + eur(t.totalTTC));
   $('sum-recurring').textContent = state.cycle === 'year'
-    ? tr('Puis') + ` ${t.perMonth} € ` + tr('/ mois') + tr(', facturé annuellement · TVA incluse')
-    : `${billedNow} · ` + tr('TVA incluse · annulable à tout moment');
+    ? tr('Puis') + ` ${t.perMonth} € ` + tr('/ mois') + tr(', facturé annuellement · prix net')
+    : `${billedNow} · ` + tr('Prix net · TVA non applicable (art. 293 B du CGI) · annulable à tout moment');
   $('ds-amount').textContent = eur(t.totalTTC);
   document.querySelectorAll('.plan-opt').forEach((el, i) => {
     el.classList.toggle('on', Object.keys(PLANS)[i] === state.plan);
@@ -192,7 +244,8 @@ function render() {
 
 /* ---------- formatage des champs ---------- */
 const card = $('f-card');
-card.addEventListener('input', () => {
+// ces champs n'existent pas quand le paiement passe par Stripe
+if (card) card.addEventListener('input', () => {
   let v = card.value.replace(/\D/g, '').slice(0, 16);
   card.value = v.replace(/(.{4})/g, '$1 ').trim();
   const brand = v.startsWith('4') ? 'visa' : /^5[1-5]|^2[2-7]/.test(v) ? 'mc' : /^3[47]/.test(v) ? 'amex' : '';
@@ -200,11 +253,11 @@ card.addEventListener('input', () => {
 });
 
 const exp = $('f-exp');
-exp.addEventListener('input', () => {
+if (exp) exp.addEventListener('input', () => {
   let v = exp.value.replace(/\D/g, '').slice(0, 4);
   exp.value = v.length > 2 ? v.slice(0, 2) + ' / ' + v.slice(2) : v;
 });
-$('f-cvc').addEventListener('input', (e) => {
+if ($('f-cvc')) $('f-cvc').addEventListener('input', (e) => {
   e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
 });
 
@@ -229,7 +282,14 @@ function markValid(input, ok) {
 function validate() {
   let ok = true;
   ok = markValid($('f-email'), /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test($('f-email').value)) && ok;
-  if ($('f-country').value === 'France') ok = markValid($('f-zip'), /^\d{5}$/.test($('f-zip').value)) && ok;
+  /* Code postal : jamais obligatoire pour payer. Stripe collecte l'adresse de
+     facturation complète quand elle est nécessaire (facture, TVA). L'exiger ici
+     ne servait qu'à bloquer un acheteur pressé. S'il est rempli, il est vérifié. */
+  const zip = $('f-zip');
+  if (zip && zip.value.trim()) ok = markValid(zip, /^\d{5}$/.test(zip.value.trim())) && ok;
+
+  // paiement réel : aucune donnée bancaire demandée ici, Stripe s'en charge
+  if (payMode === 'stripe') { if (!ok) toast(tr('Vérifie les champs en rouge'), 'warn'); return ok; }
 
   if (state.method === 'card') {
     const num = card.value.replace(/\s/g, '');
@@ -272,7 +332,17 @@ async function pay() {
   // Backend disponible ? On délègue la création de session à Stripe (ou au mock serveur)
   if (window.LumeoApi) {
     const planKey = `${state.plan}_${state.cycle === 'year' ? 'year' : 'month'}`;
-    const session = await window.LumeoApi.checkout(planKey);
+    const session = await window.LumeoApi.pay(planKey);
+
+    /* Paiement simulé (Stripe non configuré) : les crédits ne peuvent être
+       livrés qu'à un compte existant. On invite à se connecter — mais
+       uniquement dans ce cas de test. */
+    if (session && session.loginRequired) {
+      toast(tr('Paiement simulé : connecte-toi pour recevoir les crédits de démonstration.'), 'warn');
+      setTimeout(() => { location.href = 'login.html?next=checkout'; }, 1400);
+      return;
+    }
+
     if (session && session.url) {
       try {
         localStorage.setItem('lumeo_pending', JSON.stringify({ plan: state.plan, cycle: state.cycle, addon: state.addon }));
@@ -336,7 +406,8 @@ function methodLabel() {
   let saved = null;
   try { saved = localStorage.getItem('lumeo_lastmethod'); } catch {}
   if (saved) return saved;
-  if (state.method === 'card') {
+  if (payMode === 'stripe') return 'Carte bancaire';
+  if (state.method === 'card' && card) {
     const n = card.value.replace(/\s/g, '');
     const brand = n.startsWith('4') ? 'Visa' : /^5[1-5]|^2[2-7]/.test(n) ? 'Mastercard' : 'American Express';
     return brand + ' •• ' + n.slice(-4);
