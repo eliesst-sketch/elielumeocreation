@@ -28,7 +28,7 @@
     try { localStorage.setItem('lumeo_user', JSON.stringify(user)); } catch {}
   }
 
-  const initials = (user.name || 'Lumeo')
+  const initials = (user.name || 'Elie Lumeo Creation')
     .split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
   function hydrate() {

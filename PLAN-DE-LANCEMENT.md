@@ -10,10 +10,10 @@ Durée totale réaliste : **une demi-journée** (hors propagation DNS).
 
 ## Étape 0 — Trancher le nom (5 minutes, 0 €)
 
-Ton site s'appelle **Lumeo**, ton domaine **elielumeocreation.com**. Choisis :
+Ton site s'appelle **Elie Lumeo Creation**, ton domaine **elielumeocreation.com**. Choisis :
 
-- **A** — le site devient « Elie Lumeo Creation »
-- **B** — la marque reste « Lumeo », Elie Lumeo Creation est le nom de l'entreprise
+- **A** — le site devient « Elie Elie Lumeo Creation Creation »
+- **B** — la marque reste « Elie Lumeo Creation », Elie Elie Lumeo Creation Creation est le nom de l'entreprise
 
 Réponds-moi A ou B : je renomme partout (landing, studio, e-mails, mentions légales) et
 je régénère le site. **Fais-le avant d'acheter le domaine**, ça évite d'imprimer deux fois

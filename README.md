@@ -1,4 +1,4 @@
-# Lumeo — plateforme de vidéo IA (site + espace produit)
+# Elie Lumeo Creation — plateforme de vidéo IA (site + espace produit)
 
 Deux pages, aucun build, aucune dépendance : tu ouvres, ça marche.
 

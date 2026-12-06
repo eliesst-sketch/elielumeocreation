@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  Lumeo — fournisseurs IA « gratuits » (aucune clé API)
+ *  Elie Lumeo Creation — fournisseurs IA « gratuits » (aucune clé API)
  * ============================================================
  *  Ces services publics permettent de tester la chaîne complète
  *  SANS carte bancaire ni compte :
@@ -29,7 +29,7 @@ export const FREE = {
   music: false,
 };
 
-const UA = 'Lumeo/1.0 (demo; +https://lumeo.ai)';
+const UA = 'Elie Lumeo Creation/1.0 (demo; +https://elielumeocreation.com)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ------------------------------- HTTP ------------------------------- */

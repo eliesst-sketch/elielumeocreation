@@ -1,4 +1,4 @@
-# Lumeo — mise en production
+# Elie Lumeo Creation — mise en production
 
 Cette page dit **exactement** ce qui est prêt, ce qui manque et ce que ça coûte.
 
@@ -132,7 +132,7 @@ STRIPE_SECRET_KEY=sk_live_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 FAL_KEY=...
 RESEND_API_KEY=...
-MAIL_FROM=Lumeo <hello@ton-domaine.fr>
+MAIL_FROM=Elie Lumeo Creation <hello@ton-domaine.fr>
 
 # 3. vérifier AVANT d'ouvrir au public
 npm run preflight        # teste chaque clé auprès du fournisseur
@@ -169,7 +169,7 @@ Le back-office (`admin.html`) affiche ces chiffres **calculés sur la base réel
 
 ---
 
-# Lumeo — backend & intégrations réelles
+# Elie Lumeo Creation — backend & intégrations réelles
 
 Ce dossier transforme la maquette en produit **branchable** : Stripe pour encaisser, une chaîne IA pour générer la vidéo.
 **Sans clé API, tout tourne en mode mock** — tu peux donc tout tester dès maintenant, sans compte.
@@ -288,7 +288,7 @@ vérification d'e-mail (lien signé), et rotation des sessions.
 **Fournisseur** : [Resend](https://resend.com) (2 min, gratuit jusqu'à 3 000 mails/mois).
 ```bash
 RESEND_API_KEY=re_...
-MAIL_FROM="Lumeo <hello@ton-domaine.fr>"   # le domaine doit être vérifié chez Resend
+MAIL_FROM="Elie Lumeo Creation <hello@ton-domaine.fr>"   # le domaine doit être vérifié chez Resend
 ```
 Sans clé, mode **mock** : le mail complet (avec le lien cliquable) est affiché dans la console du serveur
 et journalisé dans `data/mail.log` — pratique pour tester les liens en local.

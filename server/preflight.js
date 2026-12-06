@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * ============================================================
- *  Lumeo — préflight des clés API
+ *  Elie Lumeo Creation — préflight des clés API
  * ============================================================
  *  Vérifie, avant de basculer en réel, que chaque clé du .env
  *  est valide et que le compte est utilisable. Aucune clé n'est
@@ -194,7 +194,7 @@ async function checkMail() {
   ok(`domaines vérifiés : ${verified.join(', ')}`);
   const from = E.MAIL_FROM || '';
   const fromDomain = (from.match(/@([^>\s]+)/) || [])[1];
-  if (!fromDomain) warn('MAIL_FROM mal formé — format attendu : Lumeo <hello@mondomaine.fr>');
+  if (!fromDomain) warn('MAIL_FROM mal formé — format attendu : Elie Lumeo Creation <hello@mondomaine.fr>');
   else if (!verified.includes(fromDomain)) {
     bad(`MAIL_FROM utilise @${fromDomain}, qui n’est pas un domaine vérifié.`);
     hint(`soit vérifie ${fromDomain}, soit utilise une adresse en @${verified[0]}.`);
@@ -209,7 +209,7 @@ async function checkServer() {
   console.log(`    ${C.dim}URL publique : ${publicUrl}${C.reset}`);
   if (/localhost|127\.0\.0\.1/.test(publicUrl)) {
     warn('PUBLIC_URL locale : les liens dans les e-mails et le retour Stripe pointeront vers ta machine.');
-    hint('En prod : PUBLIC_URL=https://lumeo.ai  (ou le domaine réel)');
+    hint('En prod : PUBLIC_URL=https://elielumeocreation.com');
   } else ok('URL publique renseignée');
   if (!E.DATABASE_URL) {
     warn('pas de DATABASE_URL → base locale (JSON/SQLite). Acceptable en test, pas en prod.');
@@ -223,7 +223,7 @@ async function checkServer() {
 }
 
 /* ------------------------------ run ------------------------------ */
-console.log(`\n${C.bold}Lumeo — préflight des clés API${C.reset}`);
+console.log(`\n${C.bold}Elie Lumeo Creation — préflight des clés API${C.reset}`);
 console.log(`${C.dim}${envFile} ${fs.existsSync(envFile) ? 'chargé' : 'absent (on lit l’environnement)'}${C.reset}`);
 
 await checkStripe();

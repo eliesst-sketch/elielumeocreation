@@ -274,7 +274,7 @@ function exportCsv() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'lumeo-revenus.csv';
+  a.download = 'elie-lumeo-creation-revenus.csv';
   a.click();
   URL.revokeObjectURL(a.href);
   toast(tr('Export CSV généré'), 'ok');

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Backend Lumeo : Stripe (abonnements + packs) et génération vidéo IA, avec mode mock sans clés.",
+  "description": "Backend Elie Lumeo Creation : Stripe (abonnements + packs) et génération vidéo IA, avec mode mock sans clés.",
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch server.js",
     "start": "node --env-file-if-exists=.env server.js",

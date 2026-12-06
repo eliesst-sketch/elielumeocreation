@@ -124,10 +124,10 @@ const PLAN_PRICES = {
      29 € / 89 € pour 8 / 25 rendus restent au-dessus de 55 % de marge brute
      même si l'abonné consomme tout son quota. Les 40 / 150 rendus d'avant
      étaient vendus à perte (−28 € et −193 € par abonné et par mois). */
-  creator_month: { amount: 2900, credits: 8, name: 'Lumeo Creator — mensuel' },
-  creator_year: { amount: 27600, credits: 96, name: 'Lumeo Creator — annuel' },
-  studio_month: { amount: 8900, credits: 25, name: 'Lumeo Studio — mensuel' },
-  studio_year: { amount: 85200, credits: 300, name: 'Lumeo Studio — annuel' },
+  creator_month: { amount: 2900, credits: 8, name: 'Elie Lumeo Creation Creator — mensuel' },
+  creator_year: { amount: 27600, credits: 96, name: 'Elie Lumeo Creation Creator — annuel' },
+  studio_month: { amount: 8900, credits: 25, name: 'Elie Lumeo Creation Studio — mensuel' },
+  studio_year: { amount: 85200, credits: 300, name: 'Elie Lumeo Creation Studio — annuel' },
   pack_100: { amount: 1500, credits: 100, name: 'Pack 100 crédits' },
 };
 
@@ -1172,7 +1172,7 @@ app.use((err, req, res, _next) => {
 await seedDemo();
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n  Lumeo server → http://localhost:${PORT}`);
+  console.log(`\n  Elie Lumeo Creation server → http://localhost:${PORT}`);
   console.log('  modes :', Object.entries(MOCK).map(([k, v]) => `${k}=${v ? 'mock' : 'live'}`).join('  '));
   console.log('  ia    :', AI_MODE, FFMPEG ? '+ ffmpeg' : '(sans ffmpeg)',
     AI_MODE === 'paid' ? `· fal ${FAL_MODEL} ${ENV.FAL_KEY ? '(clé ok)' : '(SANS CLÉ)'}` : '');

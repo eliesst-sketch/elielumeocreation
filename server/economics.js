@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  Lumeo — unit economics : la seule feuille de calcul qui dit
+ *  Elie Lumeo Creation — unit economics : la seule feuille de calcul qui dit
  *  si le produit peut être rentable.
  * ============================================================
  *  Coûts pris à la source (ordres de grandeur 2026, à ajuster dès

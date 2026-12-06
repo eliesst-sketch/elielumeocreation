@@ -333,7 +333,7 @@ function generate() {
       }
     ).then((job) => {
       if (job && job.videoUrl) {
-        console.info('[Lumeo] rendu serveur prêt :', job.videoUrl);
+        console.info('[Elie Lumeo Creation] rendu serveur prêt :', job.videoUrl);
         showRenderedVideo(job);
       }
     });
@@ -456,7 +456,7 @@ function topUp() {
   toast('+100 crédits ajoutés (démo)', 'ok');
 }
 function copyLink() {
-  copyText('https://lumeo.ai/?ref=camille');
+  copyText('https://elielumeocreation.com/?ref=camille');
   toast('Lien d\'affiliation copié', 'ok');
 }
 function resetAll() {

@@ -168,7 +168,7 @@ function render() {
     ? `${t.perMonth} €` + tr('/ mois') + tr(', facturé ') + eur(t.subTTC) + tr(' par an')
     : `${t.perMonth} €` + tr('/ mois');
 
-  $('sum-name').textContent = 'Lumeo ' + pl.name;
+  $('sum-name').textContent = 'Elie Lumeo Creation ' + pl.name;
   $('sum-cycle').textContent = tr('Abonnement') + ` ${cycleTxt} · ${pl.credits} ` + tr('vidéos / mois');
   $('sum-plan-label').textContent = tr('Abonnement') + ` ${pl.name} · ${tr(state.cycle === 'year' ? '12 mois' : '1 mois')} ` + tr('HT');
   $('sum-plan-price').textContent = eur(t.subHT);

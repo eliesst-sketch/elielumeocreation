@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  Lumeo — synthèse vocale (voix off)
+ *  Elie Lumeo Creation — synthèse vocale (voix off)
  * ============================================================
  *  Deux fournisseurs, choisis automatiquement :
  *

@@ -179,7 +179,7 @@ const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
 
 function nameFromEmail(email) {
   const base = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
-  return base.replace(/\b\w/g, (c) => c.toUpperCase()) || 'Créateur Lumeo';
+  return base.replace(/\b\w/g, (c) => c.toUpperCase()) || 'Créateur Elie Lumeo Creation';
 }
 
 /* ---------- OAuth (simulé) ---------- */

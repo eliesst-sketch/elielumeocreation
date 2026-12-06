@@ -12,7 +12,7 @@ const DATA = path.join(__dirname, 'data');
 fs.mkdirSync(DATA, { recursive: true });
 
 const KEY = process.env.RESEND_API_KEY || '';
-const FROM = process.env.MAIL_FROM || 'Lumeo <hello@lumeo.ai>';
+const FROM = process.env.MAIL_FROM || 'Elie Lumeo Creation <hello@elielumeocreation.com>';
 export const MOCK = !KEY;
 
 export async function sendMail({ to, subject, html, text }) {
@@ -42,7 +42,7 @@ const shell = (title, body, cta) => `
 <div style="background:#07060d;padding:32px 16px;font-family:Inter,Arial,sans-serif;color:#e9e5ff">
   <div style="max-width:520px;margin:0 auto;background:#100d1a;border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden">
     <div style="padding:22px 26px;border-bottom:1px solid rgba(255,255,255,.09);font-weight:700;font-size:16px;letter-spacing:-.02em">
-      Lumeo
+      Elie Lumeo Creation
     </div>
     <div style="padding:28px 26px">
       <h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;letter-spacing:-.03em">${title}</h1>
@@ -56,13 +56,13 @@ const shell = (title, body, cta) => `
     </div>
   </div>
   <p style="max-width:520px;margin:16px auto 0;font-size:10.5px;color:#5c5772;text-align:center">
-    © 2026 Lumeo SAS — démonstration, aucun paiement réel.
+    © 2026 Elie Lumeo Creation SAS — démonstration, aucun paiement réel.
   </p>
 </div>`;
 
 export const templates = {
   verify: (name, url) => ({
-    subject: 'Confirme ton adresse e-mail — Lumeo',
+    subject: 'Confirme ton adresse e-mail — Elie Lumeo Creation',
     html: shell(
       `Bienvenue ${name || ''} 👋`,
       `Confirme ton adresse pour activer tes <b style="color:#e9e5ff">3 vidéos offertes</b> et sécuriser ton compte.`,
@@ -72,7 +72,7 @@ export const templates = {
   }),
 
   reset: (name, url) => ({
-    subject: 'Réinitialise ton mot de passe — Lumeo',
+    subject: 'Réinitialise ton mot de passe — Elie Lumeo Creation',
     html: shell(
       'Mot de passe oublié ?',
       `Bonjour ${name || ''},<br>Clique sur le bouton pour choisir un nouveau mot de passe.`,

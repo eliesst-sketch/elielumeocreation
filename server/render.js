@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  Lumeo — assemblage vidéo local avec FFmpeg
+ *  Elie Lumeo Creation — assemblage vidéo local avec FFmpeg
  * ============================================================
  *  Transforme des images IA fixes en un clip vertical animé :
  *    · léger zoom / travelling (effet « Ken Burns ») par plan

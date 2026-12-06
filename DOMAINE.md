@@ -25,26 +25,26 @@ Le `.com` tourne autour de 12-15 €/an, le `.fr` 10-15 €/an.
 - `PUBLIC_URL=https://elielumeocreation.com` dans `server/.env`
   → les liens de paiement Stripe, de vérification d'e-mail et de réinitialisation de mot
   de passe pointent désormais vers ce domaine, plus vers `localhost`.
-- `MAIL_FROM=Lumeo <hello@elielumeocreation.com>`
+- `MAIL_FROM=Elie Lumeo Creation <hello@elielumeocreation.com>`
   → l'expéditeur des e-mails utilise le domaine (à valider côté Resend, voir §4).
 - Le serveur a été redémarré : l'avertissement « PUBLIC_URL en localhost » a disparu du
   démarrage. Il ne reste que Stripe et la base de données.
 
 ## 3. Nom de marque : une décision à prendre
 
-Le site s'appelle aujourd'hui **Lumeo**. Le domaine dit **Elie Lumeo Creation** — deux
-noms différents, c'est le genre d'écart qui coûte des clients (« je cherche Lumeo, je
-tombe sur Elie Lumeo Creation »).
+Le site s'appelle aujourd'hui **Elie Lumeo Creation**. Le domaine dit **Elie Elie Lumeo Creation Creation** — deux
+noms différents, c'est le genre d'écart qui coûte des clients (« je cherche Elie Lumeo Creation, je
+tombe sur Elie Elie Lumeo Creation Creation »).
 
 Deux options, à trancher :
 
-**A. Le site devient Elie Lumeo Creation**
+**A. Le site devient Elie Elie Lumeo Creation Creation**
 - Cohérence totale domaine / marque / factures / e-mails.
 - Plus personnel : ça raconte un créateur, ce qui rassure sur la qualité vidéo.
 - Plus long à l'écrit, moins « startup ».
 
-**B. La marque reste Lumeo, le domaine est un « nom de société »**
-- Il faut alors une page claire « Elie Lumeo Creation, éditeur de Lumeo » dans les
+**B. La marque reste Elie Lumeo Creation, le domaine est un « nom de société »**
+- Il faut alors une page claire « Elie Elie Lumeo Creation Creation, éditeur de Elie Lumeo Creation » dans les
   mentions légales, et l'e-mail `contact@elielumeocreation.com`.
 - Plus court à retenir, plus facile à prononcer.
 

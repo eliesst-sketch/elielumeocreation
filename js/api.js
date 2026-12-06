@@ -1,5 +1,5 @@
 /* =========================================================
-   Lumeo ↔ API — connexion optionnelle au backend (server/)
+   Elie Lumeo Creation ↔ API — connexion optionnelle au backend (server/)
    Si l'API n'est pas joignable (site statique), toutes les
    fonctions retombent silencieusement sur la simulation locale.
    ========================================================= */
