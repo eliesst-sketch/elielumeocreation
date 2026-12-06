@@ -264,6 +264,12 @@ function simulate() {
   $('s-net12').textContent = eur(lastNet) + (ratio == null ? ' *' : '');
   const netY = $('s-netY'); if (netY) netY.textContent = eur(lastNet * 12) + (ratio == null ? ' *' : '');
   const cumEl = $('s-cum'); if (cumEl) cumEl.textContent = eur(cum) + (ratio == null ? ' *' : '');
+  const hyp = document.getElementById('s-hyp');
+  if (hyp) {
+    hyp.textContent = ratio == null
+      ? 'Hypothèse, pas une prévision : marge brute non encore mesurable (aucun client payant), le calcul suppose 100 % de marge.'
+      : `Hypothèse, pas une prévision : marge brute réelle mesurée ${(ratio * 100).toFixed(0)} % (cf. unit economics), frais fixes 35 €/mois.`;
+  }
 }
 
 /* ---------- export ---------- */
