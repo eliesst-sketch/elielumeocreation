@@ -18,6 +18,7 @@ import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import https from 'node:https';
 import { fileURLToPath } from 'node:url';
 import { getStore, hashPassword, verifyPassword, publicUser, uid } from './db.js';
 import { sendMail, templates, MOCK as MAIL_MOCK } from './mailer.js';
@@ -100,7 +101,17 @@ let stripe = null;
 if (!MOCK.stripe) {
   try {
     const Stripe = (await import('stripe')).default;
-    stripe = new Stripe(ENV.STRIPE_SECRET_KEY, { apiVersion: '2024-06-20' });
+    /* Forcer IPv4 : sur certains hébergeurs, la résolution IPv6 de
+       api.stripe.com aboutit mais la connexion ne s'établit pas (« An error
+       occurred with our connection to Stripe »). On garde 3 tentatives et un
+       délai de 20 s, sinon la requête du client expire avant la réponse. */
+    const stripeAgent = new https.Agent({ family: 4, keepAlive: true });
+    stripe = new Stripe(ENV.STRIPE_SECRET_KEY, {
+      apiVersion: '2024-06-20',
+      maxNetworkRetries: 3,
+      timeout: 20000,
+      httpAgent: stripeAgent,
+    });
   } catch {
     console.warn('[stripe] paquet "stripe" absent → mode mock. Lance: npm install stripe');
     MOCK.stripe = true;
