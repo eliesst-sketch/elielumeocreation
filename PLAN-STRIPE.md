@@ -142,3 +142,30 @@ Non fait, volontairement : Connect, Tax, Invoicing (voir §3).
 
 Les étapes 1 à 3 sont bloquantes. Les étapes 4 et 5 se font pendant l'attente de
 vérification : c'est du temps gratuit.
+
+---
+
+## 6. Ce que le test sur le VRAI compte Stripe a révélé (7 déc.)
+
+Trois bugs que seule une vraie clé permettait de voir — aucun n'était visible en mode mock :
+
+| Bug | Symptôme client | Correction |
+|---|---|---|
+| **Adaptive Pricing actif** | un visiteur francophone voyait **32,64 $** au lieu de **29,00 €**, avec 4 % de frais de change | `adaptive_pricing: { enabled: false }` sur les deux routes |
+| **`tax_code` inexistant** | la création de session échouait en 500 | `txcd_10000000` (code officiel) |
+| **`customer_update` sans `customer`** | Stripe refusait la requête (400) puis la route restait pendue | option retirée + route passée dans `safe()` |
+
+Vérifié après correction : session `cs_test_b0iF6…` → `currency: eur`, `amount_total: 2900`,
+`adaptive_pricing: {"enabled": false}`, `presentment_details: undefined`, page Stripe en français à **29,00 €**.
+
+**Chaîne de livraison validée avec un événement Stripe réel** (pas simulé) :
+`stripe trigger checkout.session.completed` → `stripe listen` → `POST /api/stripe/webhook` → **200** → +8 crédits (67 → 75).
+
+**Deux secrets à ne pas confondre :**
+
+| Contexte | Secret à utiliser |
+|---|---|
+| Webhook déployé sur Render | celui du tableau de bord Stripe (`we_1UjrFd…`) |
+| Test local avec `stripe listen` | celui affiché par la commande (`whsec_506c…`) |
+
+Utiliser le secret de `stripe listen` en production fait rejeter **tous** les événements (400).

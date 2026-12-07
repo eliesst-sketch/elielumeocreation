@@ -420,13 +420,19 @@ app.post('/api/stripe/checkout', requireUser, safe(async (req, res) => {
            paiement reste en mode « particulier » et un client pro ne peut pas
            obtenir de facture à sa raison sociale. La TVA n'est PAS collectée
            (franchise en base, art. 293 B du CGI), on demande juste les données. */
-        product_data: { name: price.name, tax_code: 'txcd_10400000' },
+        product_data: { name: price.name, tax_code: 'txcd_10000000'  /* General — Services (code officiel Stripe) */ },
         ...(isSubscription ? { recurring: { interval: plan.endsWith('year') ? 'year' : 'month' } } : {}),
       },
     }],
     allow_promotion_codes: Boolean(promo) || true,
+    /* Adaptive Pricing (activé par défaut sur les comptes Stripe récents)
+       convertit le prix dans la devise détectée du visiteur — un client
+       francophone voyait 32,64 $ au lieu de 29 €, avec 4 % de frais de change.
+       On impose l'euro : le prix affiché est celui du site. */
+    adaptive_pricing: { enabled: false },
     billing_address_collection: 'auto',
-    customer_update: { address: 'auto', name: 'auto' },
+    /* `customer_update` n'est accepté qu'avec un `customer` existant : avec
+       seulement `customer_email`, Stripe rejette la requête (400). */
     client_reference_id: user.id,
     metadata: { plan, user_id: user.id },
     subscription_data: isSubscription ? { metadata: { plan, user_id: user.id } } : undefined,
@@ -448,7 +454,7 @@ app.post('/api/stripe/checkout', requireUser, safe(async (req, res) => {
  * C'est le parcours qui compte : imposer une inscription AVANT le paiement fait
  * perdre la majorité des acheteurs.
  */
-app.post('/api/stripe/pay', async (req, res) => {
+app.post('/api/stripe/pay', safe(async (req, res) => {
   const { plan = 'creator_month' } = req.body || {};
   const price = PLAN_PRICES[plan];
   if (!price) return res.status(400).json({ error: 'unknown_plan' });
@@ -482,11 +488,12 @@ app.post('/api/stripe/pay', async (req, res) => {
            paiement reste en mode « particulier » et un client pro ne peut pas
            obtenir de facture à sa raison sociale. La TVA n'est PAS collectée
            (franchise en base, art. 293 B du CGI), on demande juste les données. */
-        product_data: { name: price.name, tax_code: 'txcd_10400000' },
+        product_data: { name: price.name, tax_code: 'txcd_10000000'  /* General — Services (code officiel Stripe) */ },
         ...(isSubscription ? { recurring: { interval: plan.endsWith('year') ? 'year' : 'month' } } : {}),
       },
     }],
     allow_promotion_codes: true,
+    adaptive_pricing: { enabled: false },   // prix en euros, jamais converti
     /* 'auto' : Stripe demande l'adresse seulement si nécessaire (facture, UE).
        Jamais obligatoire pour un simple particulier. */
     billing_address_collection: 'auto',
@@ -499,7 +506,7 @@ app.post('/api/stripe/pay', async (req, res) => {
 
   console.log(`[stripe] session ${session.id} · ${me ? me.email : 'visiteur'} · ${plan}`);
   res.json({ mock: false, id: session.id, url: session.url, guest: !me });
-});
+}));
 
 /** État d'une session de paiement, pour afficher la confirmation au retour */
 app.get('/api/stripe/session/:id', async (req, res) => {
@@ -1173,9 +1180,15 @@ async function generateShot({ prompt, ratio, seconds }) {
   const base = process.env.FAL_API_BASE || 'https://fal.run';
   const duration = Number(seconds) > 7 ? '10' : '5';
 
-  const r = await fetch(`${base}/${FAL_MODEL}`, {
+  /* Kling rend un plan en 60 à 180 s. Sans délai explicite, undici coupe la
+     connexion au bout de 300 s et le job échoue alors que fal travaille encore
+     (et facture). On laisse donc 10 min, et on retente une fois en cas de
+     coupure réseau passagère — sinon un client perd son crédit. */
+  const DELAI_MS = Number(process.env.FAL_TIMEOUT_MS || 600000);
+  const appel = () => fetch(`${base}/${FAL_MODEL}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Key ${ENV.FAL_KEY}` },
+    signal: AbortSignal.timeout(DELAI_MS),
     body: JSON.stringify({
       prompt,
       duration,
@@ -1184,6 +1197,16 @@ async function generateShot({ prompt, ratio, seconds }) {
       negative_prompt: process.env.FAL_NEGATIVE_PROMPT || 'blur, distort, and low quality',
     }),
   });
+
+  let r;
+  try {
+    r = await appel();
+  } catch (e) {
+    const reseau = e && (e.name === 'TimeoutError' || e.name === 'AbortError' || /fetch failed/i.test(e.message || ''));
+    if (!reseau) throw e;
+    console.warn(`[video] plan interrompu (${e.name || e.message}) → nouvelle tentative`);
+    r = await appel();
+  }
 
   const text = await r.text();
   if (r.status === 403) {
