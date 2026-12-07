@@ -535,9 +535,14 @@ app.post('/api/stripe/portal', requireUser, safe(async (req, res) => {
     // aucun client Stripe : l'utilisateur n'a jamais payé → rien à gérer
     return res.status(404).json({ error: 'no_subscription' });
   }
+  /* On épingle la configuration créée pour le site : sans elle, Stripe utilise
+     la configuration par défaut, qui n'existe pas tant qu'elle n'a pas été
+     enregistrée à la main dans le tableau de bord (erreur 400 pour le client). */
+  const cfg = process.env.STRIPE_PORTAL_CONFIG_ID;
   const session = await stripe.billingPortal.sessions.create({
     customer: customerId,
     return_url: `${ENV.PUBLIC_URL}/app.html`,
+    ...(cfg ? { configuration: cfg } : {}),
   });
   res.json({ mock: false, url: session.url });
 }));

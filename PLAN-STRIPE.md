@@ -169,3 +169,29 @@ Vérifié après correction : session `cs_test_b0iF6…` → `currency: eur`, `a
 | Test local avec `stripe listen` | celui affiché par la commande (`whsec_506c…`) |
 
 Utiliser le secret de `stripe listen` en production fait rejeter **tous** les événements (400).
+
+
+---
+
+## 7. Ce qui a été ACTIVÉ sur ton compte Stripe (7 déc.)
+
+Tout ce qui pouvait être configuré par API l'a été sur le compte `acct_1Uj0RlB04qvyKFbd`
+(environnement de **test**). Vérifié ensuite en exécutant réellement l'appel.
+
+| Action | Méthode | Résultat |
+|---|---|---|
+| Compte marchand | lecture | ✅ `charges_enabled: true`, `payouts_enabled: true`, détails soumis, **aucun champ requis** |
+| Webhook de production | API | ✅ `we_1UjrFd…` → `/api/stripe/webhook`, 5 événements, `status: enabled` |
+| Portail client | API | ✅ configuration `bpc_1Ujrjv…` créée (factures, changement de carte, résiliation) et **testée** : session ouverte |
+| Paiement réel (test) | API | ✅ `pi_3UjrkE…` → **succeeded**, 29,00 EUR encaissés avec la carte 4242 |
+
+**Ce qui ne peut PAS être fait par API — à faire à la main dans le tableau de bord :**
+
+| À activer | Où | Pourquoi c'est important |
+|---|---|---|
+| Reçus par e-mail | Paramètres → E-mails clients → « Successful payments » | sans ça, le client paie et ne reçoit aucun justificatif |
+| Vérification d'identité (mode live) | Paramètres → Détails de l'entreprise | `pk_live_` existe mais les champs `representative.*` et `external_account` ne sont pas renseignés : **le compte n'est pas encore habilité à encaisser en réel** |
+| Domaine du site | Paramètres → Marque → Domaine | affiche ton logo/nom sur la page de paiement |
+
+**Portail client :** renseigner `STRIPE_PORTAL_CONFIG_ID=bpc_1UjrjvB04qvyKFbdF9B9E3YA`
+dans Render, sinon `POST /api/stripe/portal` renvoie une erreur 400 au client.
