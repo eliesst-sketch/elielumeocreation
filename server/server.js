@@ -370,6 +370,11 @@ const safe = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
   console.error('[api]', req.method, req.originalUrl, '→', err.message);
   if (res.headersSent) return;
   const stripeErr = err.type && String(err.type).startsWith('Stripe');
+  if (stripeErr) {
+    /* Diagnostic : sans la cause réseau, « connection to Stripe » ne dit rien. */
+    console.error('[stripe] cause:', err.code || err.type, '|', err.message,
+      '| requestId:', err.requestId || '—');
+  }
   res.status(stripeErr ? 502 : 500).json({
     error: stripeErr ? 'stripe_error' : 'server_error',
     message: String(err.message || err).slice(0, 300),
@@ -509,13 +514,25 @@ app.post('/api/stripe/pay', safe(async (req, res) => {
 }));
 
 /** État d'une session de paiement, pour afficher la confirmation au retour */
-app.get('/api/stripe/session/:id', async (req, res) => {
+app.get('/api/stripe/session/:id', safe(async (req, res) => {
   const id = String(req.params.id || '');
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(id)) return res.status(400).json({ error: 'bad_session' });
   if (MOCK.stripe) {
     return res.json({ paid: true, mock: true, email: null, plan: null, credits: null });
   }
-  const s = await stripe.checkout.sessions.retrieve(id, { expand: ['subscription'] });
+  let s;
+  try {
+    s = await stripe.checkout.sessions.retrieve(id, { expand: ['subscription'] });
+  } catch (e) {
+    /* Une session inconnue (ou une coupure réseau) ne doit pas laisser la
+       requête pendue : le navigateur du client attendrait indéfiniment. */
+    const introuvable = e && (e.code === 'resource_missing' || e.statusCode === 404);
+    return res.status(introuvable ? 404 : 502).json({
+      paid: false,
+      error: introuvable ? 'session_inconnue' : 'stripe_indisponible',
+      message: String(e.message || e).slice(0, 200),
+    });
+  }
   const paid = s.payment_status === 'paid' || s.status === 'complete';
   res.json({
     paid,
@@ -524,7 +541,7 @@ app.get('/api/stripe/session/:id', async (req, res) => {
     credits: PLAN_PRICES[s.metadata?.plan || '']?.credits || null,
     mode: s.mode,
   });
-});
+}));
 
 /** Portail client (gérer / annuler l'abonnement) */
 app.post('/api/stripe/portal', requireUser, safe(async (req, res) => {
