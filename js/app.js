@@ -455,6 +455,24 @@ function topUp() {
   updateCredits();
   toast('+100 crédits ajoutés (démo)', 'ok');
 }
+/* ---------- portail client Stripe ---------- */
+async function openBillingPortal() {
+  const msg = document.getElementById('portal-msg');
+  if (!window.LumeoApi || !(await window.LumeoApi.probe())) {
+    if (msg) msg.textContent = 'Gestion de la carte disponible une fois le site en ligne avec le paiement activé.';
+    return;
+  }
+  if (msg) msg.textContent = 'Ouverture du portail sécurisé…';
+  const r = await window.LumeoApi.portal();
+  if (!r || r.error || !r.url) {
+    if (msg) {
+      msg.textContent = r && r.error === 'stripe_mock'
+        ? 'Paiement en mode démonstration : le portail n\'existe pas encore.'
+        : 'Portail indisponible : aucun abonnement actif sur ce compte.';
+    }
+  }
+}
+
 function copyLink() {
   copyText('https://elielumeocreation.com/?ref=camille');
   toast('Lien d\'affiliation copié', 'ok');

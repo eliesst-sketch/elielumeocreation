@@ -45,10 +45,10 @@ l'événement apparaît en `200` dans Stripe → Développeurs → Webhooks.
 
 | Manque | Impact client | Correctif |
 |---|---|---|
-| Aucun e-mail de confirmation d'achat | le client paie sans reçu | activer **Stripe → Paramètres → E-mails clients**, Stripe envoie les reçus |
+| Aucun e-mail de confirmation d'achat | le client paie sans reçu | **à faire côté Stripe** : Paramètres → E-mails clients → reçus automatiques (aucun code) |
 | Pas de gestion des échecs de paiement | abonnement impayé → crédits conservés | écouter `invoice.payment_failed` → passer `subscriptions_status = 'past_due'` et bloquer les rendus |
 | Pas de relance avant échéance | surprise au prélèvement | `invoice.upcoming` → e-mail J-7 |
-| Aucun historique de factures côté client | demande de justificatif | le portail client Stripe (`/api/stripe/portal`) le fournit déjà : **l'exposer dans `app.html`** |
+| Aucun historique de factures côté client | demande de justificatif | ✅ **fait** : bouton « Gérer ma carte et mes factures » dans `app.html` → portail Stripe hébergé |
 
 ### Étape 3 — Ce qu'il ne faut PAS faire
 
@@ -83,7 +83,7 @@ avec son numéro de TVA et sa raison sociale, alors oui : Stripe Invoicing
 
 | # | Problème | Correction |
 |---|---|---|
-| 3.1 | `invoice.payment_failed` non écouté | ajouter le cas dans le webhook : statut `past_due`, e-mail, blocage des rendus |
+| 3.1 | `invoice.payment_failed` non écouté | ✅ **fait** : statut `past_due`, e-mail `paymentFailed`, blocage des rendus après 7 jours (`POST /api/video/generate` → `402 payment_required`) |
 | 3.2 | Aucun plafond de rendus par période | un abonné Creator (8 crédits) peut rejouer des rendus si un job échoue sans débiter : vérifier le débit à la **création** du job, pas à la fin |
 | 3.3 | Pas de trace d'un remboursement | écouter `charge.refunded` → recréditer/débitter le journal |
 | 3.4 | `apiVersion` figée à `2024-06-20` | à garder : ne pas monter de version sans relire les changements |
@@ -109,6 +109,25 @@ sur ton serveur local, avec un `whsec_` temporaire — c'est ainsi qu'on débogu
 webhook sans déployer à chaque essai.
 
 ---
+
+## 4 bis. État après la session de code du 7 décembre
+
+Fait aujourd'hui, sans aucune clé Stripe :
+
+- **`invoice.payment_failed`** → `subscriptions_status = 'past_due'`, tentatives
+  comptées, e-mail « Ta carte a été refusée » (modèle `paymentFailed`).
+- **`invoice.payment_succeeded`** → retour à `active`, efface l'échec.
+- **`charge.refunded`** → ligne de paiement négative, statut `refund`.
+- **Rendus bloqués** après 7 jours de `past_due` (`402 payment_required`) : une
+  carte refusée ne devient plus un abonnement gratuit.
+- **Adresse de facturation** : `billing_address_collection: 'auto'` + `tax_code`
+  sur les deux sessions — un client entreprise peut obtenir une facture à sa
+  raison sociale, sans qu'aucune TVA soit collectée (293 B).
+- **Portail client exposé** dans `app.html` : bouton réel, plus de carte
+  « VISA •••• 4242 / CAMILLE MARTIN » inventée.
+- **Test étendu à 10 scénarios** (contre 7) : `npm run stripe:test`.
+
+Non fait, volontairement : Connect, Tax, Invoicing (voir §3).
 
 ## 5. Ordre d'exécution recommandé
 

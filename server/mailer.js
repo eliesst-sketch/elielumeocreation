@@ -80,4 +80,21 @@ export const templates = {
     ),
     text: `Réinitialise ton mot de passe : ${url}`,
   }),
+
+  /* Prélèvement refusé : c'est l'e-mail qui sauve l'abonnement. Sans lui, le
+     client perd l'accès sans comprendre pourquoi et ne revient pas. */
+  paymentFailed: (name, attempt) => ({
+    subject: 'Ton paiement n\'a pas abouti — action requise',
+    html: shell(
+      'Paiement refusé par ta banque',
+      `Bonjour ${name || ''},<br><br>
+       Le prélèvement de ton abonnement Elie Lumeo Creation vient d'échouer
+       (tentative ${attempt || 1}). Ta banque a refusé la carte : le plus souvent
+       une carte expirée, un plafond atteint ou une opposition.<br><br>
+       Tes crédits restent disponibles. Pour éviter l'interruption de ton accès,
+       mets à jour ta carte depuis ton espace — cela prend une minute.`,
+      { url: `${process.env.PUBLIC_URL || 'https://elielumeocreation.com'}/app.html#abonnement`, label: 'Mettre à jour ma carte' }
+    ),
+    text: `Le prélèvement de ton abonnement a échoué (tentative ${attempt || 1}). Mets à jour ta carte : ${process.env.PUBLIC_URL || 'https://elielumeocreation.com'}/app.html#abonnement`,
+  }),
 };

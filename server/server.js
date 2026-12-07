@@ -415,11 +415,18 @@ app.post('/api/stripe/checkout', requireUser, safe(async (req, res) => {
       price_data: {
         currency: 'eur',
         unit_amount: price.amount,
-        product_data: { name: price.name },
+        /* Stripe exige ce bloc quand l'acheteur est une entreprise dans l'UE :
+           il réclame alors le numéro de TVA et l'adresse. Sans lui, la page de
+           paiement reste en mode « particulier » et un client pro ne peut pas
+           obtenir de facture à sa raison sociale. La TVA n'est PAS collectée
+           (franchise en base, art. 293 B du CGI), on demande juste les données. */
+        product_data: { name: price.name, tax_code: 'txcd_10400000' },
         ...(isSubscription ? { recurring: { interval: plan.endsWith('year') ? 'year' : 'month' } } : {}),
       },
     }],
     allow_promotion_codes: Boolean(promo) || true,
+    billing_address_collection: 'auto',
+    customer_update: { address: 'auto', name: 'auto' },
     client_reference_id: user.id,
     metadata: { plan, user_id: user.id },
     subscription_data: isSubscription ? { metadata: { plan, user_id: user.id } } : undefined,
@@ -470,11 +477,19 @@ app.post('/api/stripe/pay', async (req, res) => {
       price_data: {
         currency: 'eur',
         unit_amount: price.amount,
-        product_data: { name: price.name },
+        /* Stripe exige ce bloc quand l'acheteur est une entreprise dans l'UE :
+           il réclame alors le numéro de TVA et l'adresse. Sans lui, la page de
+           paiement reste en mode « particulier » et un client pro ne peut pas
+           obtenir de facture à sa raison sociale. La TVA n'est PAS collectée
+           (franchise en base, art. 293 B du CGI), on demande juste les données. */
+        product_data: { name: price.name, tax_code: 'txcd_10400000' },
         ...(isSubscription ? { recurring: { interval: plan.endsWith('year') ? 'year' : 'month' } } : {}),
       },
     }],
     allow_promotion_codes: true,
+    /* 'auto' : Stripe demande l'adresse seulement si nécessaire (facture, UE).
+       Jamais obligatoire pour un simple particulier. */
+    billing_address_collection: 'auto',
     client_reference_id: me ? me.id : undefined,
     metadata: { plan, ...(me ? { user_id: me.id } : {}) },
     subscription_data: isSubscription ? { metadata: { plan, ...(me ? { user_id: me.id } : {}) } } : undefined,
@@ -508,8 +523,10 @@ app.get('/api/stripe/session/:id', async (req, res) => {
 app.post('/api/stripe/portal', requireUser, safe(async (req, res) => {
   const user = req.user;
   const customerId = user.stripe_customer_id || user.stripeCustomerId;
-  if (MOCK.stripe || !customerId) {
-    return res.json({ mock: true, url: '/app.html#view=billing' });
+  if (MOCK.stripe) return res.json({ mock: true, error: 'stripe_mock' });
+  if (!customerId) {
+    // aucun client Stripe : l'utilisateur n'a jamais payé → rien à gérer
+    return res.status(404).json({ error: 'no_subscription' });
   }
   const session = await stripe.billingPortal.sessions.create({
     customer: customerId,
@@ -640,6 +657,51 @@ async function stripeWebhook(req, res) {
       break;
     }
 
+    /* Échec de prélèvement : sans ce cas, un abonné dont la carte est refusée
+       garde ses crédits et continue de générer des vidéos gratuitement. */
+    case 'invoice.payment_failed': {
+      const u = await store.findUserByStripeCustomer?.(obj.customer);
+      if (!u) { console.warn('[stripe] payment_failed, customer inconnu', obj.customer); break; }
+      const attempts = obj.attempt_count || 1;
+      await store.updateUser(u.id, {
+        subscriptions_status: 'past_due',
+        payment_failed_at: Date.now(),
+        payment_failed_attempts: attempts,
+      });
+      console.warn(`[stripe] prélèvement échoué ${u.email} (tentative ${attempts})`);
+      /* Stripe relance automatiquement (3 tentatives par défaut). On prévient
+         le client pour qu'il change de carte au lieu de perdre son accès sans
+         comprendre. */
+      try {
+        const tpl = templates.paymentFailed?.(u.name, attempts);
+        if (tpl) await sendMail({ to: u.email, subject: tpl.subject, html: tpl.html, text: tpl.text });
+      } catch (e) { console.warn('[mail] payment_failed', e.message); }
+      break;
+    }
+
+    /* La carte a fini par passer (souvent après relance) : on réactive les rendus. */
+    case 'invoice.payment_succeeded': {
+      const u = await store.findUserByStripeCustomer?.(obj.customer);
+      if (u && u.subscriptions_status === 'past_due') {
+        await store.updateUser(u.id, { subscriptions_status: 'active', payment_failed_at: null });
+        console.log(`[stripe] paiement rétabli ${u.email}`);
+      }
+      break;
+    }
+
+    /* Remboursement : on garde la trace, le crédit n'est pas repris
+       automatiquement (décision commerciale, à faire depuis le back-office). */
+    case 'charge.refunded': {
+      const u = await store.findUserByStripeCustomer?.(obj.customer);
+      await store.addPayment({
+        userId: u ? u.id : null, plan: null, amount: -(obj.amount_refunded || 0),
+        currency: obj.currency || 'eur', provider: 'stripe', externalId: obj.id,
+        status: 'refund',
+      });
+      console.log(`[stripe] remboursement ${(obj.amount_refunded || 0) / 100} € ${u ? u.email : '(client inconnu)'}`);
+      break;
+    }
+
     case 'customer.subscription.deleted': {
       const u = await store.findUserByStripeCustomer?.(obj.customer);
       if (u) {
@@ -686,6 +748,18 @@ app.post('/api/video/generate', requireUser, rlIA, async (req, res) => {
   const { prompt = '', style = 'cinematic', ratio = '9:16', duration = 15 } = req.body || {};
   const user = req.user;
   const cost = duration <= 8 ? 1 : duration <= 15 ? 2 : duration <= 30 ? 3 : 6;
+  /* Abonnement impayé : on laisse une tolérance (Stripe relance 3 fois sur
+     ~2 semaines) mais on n'offre pas des rendus à un compte en échec depuis
+     plus de 7 jours. Sinon la carte refusée devient un abonnement gratuit. */
+  if (user.subscriptions_status === 'past_due'
+      && user.payment_failed_at
+      && Date.now() - Number(user.payment_failed_at) > 7 * 864e5) {
+    return res.status(402).json({
+      error: 'payment_required',
+      message: 'Ton abonnement est en attente de régularisation. Mets à jour ta carte depuis Abonnement & crédits.',
+      portal: true,
+    });
+  }
   if (user.credits < cost) return res.status(402).json({ error: 'insufficient_credits', credits: user.credits });
 
   /* garde-fou anti-abus : un plan Starter ne doit pas pouvoir lancer 500 rendus

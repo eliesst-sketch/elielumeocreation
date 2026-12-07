@@ -79,6 +79,23 @@
     /** Ancien nom conservé pour le reste du site */
     async checkout(plan) { return this.pay(plan); },
 
+    /**
+     * Portail client Stripe : le client y change sa carte, télécharge ses
+     * factures, résilie. On préfère le portail hébergé à un formulaire maison :
+     * aucune donnée de carte ne transite par le site.
+     */
+    async portal() {
+      if (!(await probe())) return null;
+      try {
+        const r = await post('/api/stripe/portal', {});
+        if (r && r.url) location.href = r.url;
+        return r;
+      } catch (e) {
+        console.warn('[api] portal', e);
+        return { error: String(e.message || 'portal_unavailable') };
+      }
+    },
+
     /** État d'une session de paiement (confirmation au retour de Stripe) */
     async session(id) {
       if (!(await probe())) return null;

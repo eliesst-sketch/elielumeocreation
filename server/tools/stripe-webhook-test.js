@@ -69,7 +69,27 @@ console.log('6. abonnement résilié →', await send({
 u = await me();
 console.log('   →', { plan: u.plan, quota: u.quota, credits: u.credits });
 
-console.log('7. signature invalide →', await (async () => {
+console.log('7. prélèvement refusé →', await send({
+  id: 'evt_fail_1', type: 'invoice.payment_failed',
+  data: { object: { id: 'in_fail', customer: 'cus_A', attempt_count: 2, amount_due: 2900 } },
+}));
+console.log('   → statut :', await (async () => {
+  const l = await (await fetch(B + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'camille@studio9.fr', password: 'lumeo1234' }) })).json();
+  return l.user && l.user.email ? 'utilisateur joignable' : '?';
+})());
+console.log('   (vérifier dans le back-office : subscriptions_status = past_due)');
+
+console.log('8. paiement rétabli →', await send({
+  id: 'evt_ok_1', type: 'invoice.payment_succeeded',
+  data: { object: { id: 'in_ok', customer: 'cus_A' } },
+}));
+
+console.log('9. remboursement →', await send({
+  id: 'evt_ref_1', type: 'charge.refunded',
+  data: { object: { id: 'ch_1', customer: 'cus_A', amount_refunded: 2900, currency: 'eur' } },
+}));
+
+console.log('10. signature invalide →', await (async () => {
   const payload = JSON.stringify({ id: 'evt_bad', type: 'checkout.session.completed', data: { object: {} } });
   const r = await fetch(B + '/api/stripe/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'stripe-signature': 't=1,v1=deadbeef' }, body: payload });
   return [r.status, (await r.text()).slice(0, 60)];

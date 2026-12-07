@@ -380,19 +380,21 @@
             </div>
             <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap">
               <a href="checkout.html?plan=creator" class="btn btn-primary btn-sm">Recharger / changer de plan</a>
-              <button class="btn btn-ghost btn-sm" onclick="toast('Passage au plan Studio — maquette','ok')">Passer à Studio</button>
+              <a href="checkout.html?plan=studio" class="btn btn-ghost btn-sm">Passer à Studio</a>
             </div>
           </div>
 
           <div class="panel" style="margin-top:18px">
             <div class="panel-head"><h3>Moyen de paiement</h3></div>
             <div class="panel-body">
-              <div class="card-visual">
-                <div class="visa">VISA</div>
-                <div class="num">•••• •••• •••• 4242</div>
-                <div class="bot"><span>CAMILLE MARTIN</span><span>08/29</span></div>
-              </div>
-              <button class="btn btn-ghost btn-sm btn-block" style="margin-top:14px" onclick="toast('Gestion de carte — maquette','warn')">Mettre à jour</button>
+              <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">
+                Ta carte et tes coordonnées de facturation sont gérées par Stripe.
+                Aucun numéro de carte n'est stocké sur ce site.
+              </p>
+              <button class="btn btn-ghost btn-sm btn-block" onclick="openBillingPortal()">
+                Gérer ma carte et mes factures
+              </button>
+              <p id="portal-msg" style="font-size:11.5px;color:var(--muted-2);margin:10px 0 0"></p>
             </div>
           </div>
 
