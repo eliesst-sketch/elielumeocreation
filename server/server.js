@@ -618,17 +618,14 @@ async function stripeWebhook(req, res) {
          3. l'e-mail saisi chez Stripe → compte créé s'il n'existe pas.
          Sans le point 3, un visiteur non inscrit pouvait payer sans jamais
          recevoir ses crédits. */
-         let userId = obj.client_reference_id || obj.metadata?.user_id || null;
-
+ let userId = obj.client_reference_id || obj.metadata?.user_id || null;
 if (userId && !(await store.findUserById(userId))) {
   userId = null;
 }
-
-if (!userId) {
+if (!userId) {        
   const buyerEmail =
     (obj.customer_details?.email || obj.customer_email || '').trim().toLowerCase();
-
-  if (!emailOk(buyerEmail)) {
+        if (!emailOk(buyerEmail)) {
     await store.addPayment({
       userId: null,
       plan: obj.metadata?.plan || null,
