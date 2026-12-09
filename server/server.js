@@ -50,9 +50,9 @@ if (fs.existsSync(ENV_FILE)) {
 }
 
 const PORT = process.env.PORT || 8787;
-STRIPE_WEBHOOK_SECRET: (process.env.STRIPE_WEBHOOK_SECRET || '').replace(/\s/g, ''),
+STRIPE_WEBHOOK_SECRET || '').replace(/\s/g, ''),
 const ENV = {
-  STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET || '',STRIPE_WEBHOOK_SECRET: (process.env.STRIPE_WEBHOOK_SECRET || '').replace(/\s/g, ''),
+  STRIPE_WEBHOOK_SECRET: (process.env.STRIPE_WEBHOOK_SECRET || '').replace(/\s/g, ''),
   FAL_KEY: process.env.FAL_KEY || '',            // ou REPLICATE_API_TOKEN
   REPLICATE_API_TOKEN: process.env.REPLICATE_API_TOKEN || '',
   OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
