@@ -618,12 +618,13 @@ async function stripeWebhook(req, res) {
          3. l'e-mail saisi chez Stripe → compte créé s'il n'existe pas.
          Sans le point 3, un visiteur non inscrit pouvait payer sans jamais
          recevoir ses crédits. */
-      let userId = obj.client_reference_id || obj.metadata?.user_id || null;
-      if (!userId) {  
-         // Le compte a pu être recréé après une perte de la base locale.
-// Si l'ancien identifiant n'existe plus, retrouver le compte par e-mail.
-if (userId && !(await store.findUserById(userId))) {
-  userId = null;
+            let userId = obj.client_reference_id || obj.metadata?.user_id || null;
+
+      if (userId && !(await store.findUserById(userId))) {
+        userId = null;
+      }
+
+      if (!userId) {
 }
         const buyerEmail = (obj.customer_details?.email || obj.customer_email || '').trim().toLowerCase();
         if (!emailOk(buyerEmail)) {
