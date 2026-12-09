@@ -618,36 +618,11 @@ async function stripeWebhook(req, res) {
          3. l'e-mail saisi chez Stripe → compte créé s'il n'existe pas.
          Sans le point 3, un visiteur non inscrit pouvait payer sans jamais
          recevoir ses crédits. */
- let userId = obj.client_reference_id || obj.metadata?.user_id || null;
-if (userId && !(await store.findUserById(userId))) {
-  userId = null;
-}
-if (!userId) {        
-  const buyerEmail =
-    (obj.customer_details?.email || obj.customer_email || '').trim().toLowerCase();
-        if (!emailOk(buyerEmail)) {
-    await store.addPayment({
-      userId: null,
-      plan: obj.metadata?.plan || null,
-      amount: obj.amount_total ?? 0,
-      currency: obj.currency || 'eur',
-      provider: 'stripe',
-      externalId: obj.id,
-      status: 'orphan',
-    });
-    break;
-  }
-
-  let buyer = await store.findUserByEmail(buyerEmail);
-  if (!buyer) {
-    buyer = await store.createUser({
-      email: buyerEmail,
-      name: (obj.customer_details?.name || buyerEmail.split('@')[0]).slice(0, 80),
-      passwordHash: hashPassword(crypto.randomBytes(24).toString('hex')),
-    });
-  }
-  userId = buyer.id;
-}
+      let userId = obj.client_reference_id || obj.metadata?.user_id || null;
+      if (userId && !(await store.findUserById(userId))) {
+        userId = null;
+      }
+      if (!userId) {
         const buyerEmail = (obj.customer_details?.email || obj.customer_email || '').trim().toLowerCase();
         if (!emailOk(buyerEmail)) {
           console.error(`[stripe] session ${obj.id} sans utilisateur identifiable → crédit impossible`);
