@@ -60,7 +60,6 @@ const ENV = {
   ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY || '',
   PUBLIC_URL: process.env.PUBLIC_URL || `http://localhost:${PORT}`,
 };
-  };
 
 const MOCK = {
   stripe: !ENV.STRIPE_SECRET_KEY,
