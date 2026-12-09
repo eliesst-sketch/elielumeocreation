@@ -50,17 +50,16 @@ if (fs.existsSync(ENV_FILE)) {
 }
 
 const PORT = process.env.PORT || 8787;
-STRIPE_WEBHOOK_SECRET || '').replace(/\s/g, ''),
+
 const ENV = {
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || '',
   STRIPE_WEBHOOK_SECRET: (process.env.STRIPE_WEBHOOK_SECRET || '').replace(/\s/g, ''),
-  FAL_KEY: process.env.FAL_KEY || '',            // ou REPLICATE_API_TOKEN
+  FAL_KEY: process.env.FAL_KEY || '',
   REPLICATE_API_TOKEN: process.env.REPLICATE_API_TOKEN || '',
   OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
   ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY || '',
   PUBLIC_URL: process.env.PUBLIC_URL || `http://localhost:${PORT}`,
 };
-
-const MOCK = {
   stripe: !ENV.STRIPE_SECRET_KEY,
   video: !(ENV.FAL_KEY || ENV.REPLICATE_API_TOKEN),
   llm: !ENV.OPENAI_API_KEY,
