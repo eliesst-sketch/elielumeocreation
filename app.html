@@ -1,280 +1,525 @@
-server.js
-
-profil de correction
-
-js
-app.html
-
-libs
-libasound2t64_1.2.14-1+deb13u1_amd64.deb
-libatk-bridge2.0-0t64_2.56.2-1+deb13u2_amd64.deb
-libatk1.0-0t64_2.56.2-1+deb13u2_amd64.deb
-libatspi2.0-0t64_2.56.2-1+deb13u2_amd64.deb
-libcups2t64_2.4.10-3+deb13u2_amd64.deb
-libgbm1_25.0.7-2+deb13u1_amd64.deb
-libnspr4_2%3a4.36-1_amd64.deb
-libnss3_2%3a3.110-1+deb13u5_amd64.deb
-libpango-1.0-0_1.56.3-1_amd64.deb
-libxcomposite1_1%3a0.4.6-1_amd64.deb
-libxdamage1_1%3a1.1.6-1+b2_amd64.deb
-libxfixes3_1%3a6.0.0-2+b4_amd64.deb
-libxkbcommon0_1.7.0-2_amd64.deb
-libxrandr2_2%3a1.5.4-1+b3_amd64.deb
-
-lumeo
-
-CSS
-
-js
-
-rendu
-
-serveur
-admin.html
-admin.standalone.html
-api.html
-app.html
-app.standalone.html
-build.py
-cgv.html
-checkout.html
-checkout.standalone.html
-confidentielle.html
-COUTS.md
-demo-fallback.mp4
-demo-render.mp4
-DEPLOIEMENT-INFOMANIAK.md
-DÉPLOIEMENT.md
-Dockerfile
-DOMAINE.md
-fly.toml
-index.html
-index.standalone.html
-login.html
-login.standalone.html
-mentions-légaux.html
-neon.ts
-package-lock.json
-package.json
-PANNE-STRIPE-RENDER.md
-PLAN-DE-LANCEMENT.md
-PLAN-STRIPE.md
-push-github.sh
-README.md
-render.yaml
-simulateur-revenus.html
-skills-lock.json
-STRIPE.md
-voix-off-demo.mp3
-
-neon-runtime
-package-lock.json
-package.json
-
-photos
-
-admin-final.png
-
-cgv-fin.png
-
-cohort.png
-
-landing-full.png
-
-landing-top.png
-
-mentions.png
-
-nom-en.png
-
-nom-full.png
-
-nom-top.png
-
-rev.png
-
-rev3.png
-
-rev6.png
-
-sysroot
-
-utilisateur
-
-téléchargements
-
-image-1.png
-
-image-10.png
-
-image-11.png
-
-image-12.png
-
-image-13.png
-
-image-14.png
-
-image-15.png
-
-image-16.png
-
-image-17.png
-
-image-18.png
-
-image-19.png
-
-image-2.png
-
-image-20.png
-
-image-21.png
-
-image-22.png
-
-image-23.png
-
-image-24.png
-
-image-25.png
-
-image-26.png
-
-image-27.png
-
-image-28.png
-
-image-29.png
-
-image-3.png
-
-image-30.png
-
-image-31.png
-
-image-32.png
-
-image-33.png
-
-image-34.png
-
-image-35.png
-
-image-36.png
-
-image-37.png
-
-image-38.png
-
-image-39.png
-
-image-4.png
-
-image-40.png
-
-image-41.png
-
-image-42.png
-
-image-43.png
-
-image-44.png
-
-image-45.png
-
-image-46.png
-
-image-47.png
-
-image-48.png
-
-image-49.png
-
-image-5.png
-
-image-50.png
-
-image-51.png
-
-image-52.png
-
-image-53.png
-
-image-54.png
-
-image-55.png
-
-image-56.png
-
-image-57.png
-
-image-6.png
-
-image-7.png
-
-image-8.png
-
-image-9.png
-
-apercu-accueil.png
-check_hyp.mjs
-elielumeocreation.zip
-package-lock.json
-package.json
-
-paiement-reel.png
-
-paiement-succes.png
-push-github.sh
-rev.mjs
-rev2.mjs
-rev3.mjs
-rev5.mjs
-rev6.mjs
-rev7.mjs
-server-6ecb670.mjs
-server-8fe8055.mjs
-server-corrige.mjs
-server-current-review.mjs
-server-depot-diagnostic.mjs
-server-final-syntax.mjs
-server-latest-check.mjs
-server-verification-fait.mjs
-shot.mjs
-shot2.mjs
-shot3.mjs
-shot4.mjs
-
-stripe-après-clic.png
-
-stripe-avant-paie.png
-
-stripe-avant-submit.png
-
-stripe-carte.png
-
-stripe-devise.png
-
-stripe-eur.png
-
-stripe-form.png
-
-stripe-form2.png
-
-stripe-page-payment.png
-
-stripe-paye.png
-
-stripe-pret.png
-
-stripe-resultat.png
-transfert-test-yahoo.sql
-verify.mjs
-verify2.mjs
-verify3.mjs
-verify4.mjs
-verify5.mjs
-verify6.mjs
-
-Fichiers cachés
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elie Lumeo Creation Studio — Créer une vidéo</title>
+<meta name="theme-color" content="#08070e">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="app">
+
+<div class="app-mobile-bar">
+  <button class="icon-btn" onclick="toggleSide()" aria-label="Menu">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+  </button>
+  <a href="index.html" class="brand" style="font-size:15px"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span>Elie Lumeo Creation</a>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <span class="pill" style="padding:4px 10px;font-size:11.5px"><b id="credits-mobile" style="color:#a6f4e8">120</b> <span>crédits</span></span>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side" id="side">
+    <a href="index.html" class="brand"><span class="brand-mark"></span>Elie Lumeo Creation</a>
+
+    <div class="sec">Studio</div>
+    <button class="nav-item on" data-view="create">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+      Créer une vidéo
+    </button>
+    <button class="nav-item" data-view="library">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor" stroke="none"/></svg>
+      Bibliothèque <span class="badge" id="lib-count">0</span>
+    </button>
+    <button class="nav-item" data-view="templates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      Templates
+    </button>
+
+    <div class="sec">Compte</div>
+    <button class="nav-item" data-view="publish">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+      Publications
+    </button>
+    <button class="nav-item" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3" stroke-linecap="round"/></svg>
+      Performance
+    </button>
+    <button class="nav-item" data-view="billing">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+      Abonnement &amp; crédits
+    </button>
+    <button class="nav-item" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      Paramètres
+    </button>
+
+    <a href="admin.html" class="nav-item" style="margin-top:10px;font-size:12.5px;color:var(--muted-2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3" stroke-linecap="round"/></svg>
+      Admin · Revenus
+    </a>
+
+    <div class="lang-toggle" data-lang-toggle><button class="lg on" data-lg="fr" aria-label="Français">FR</button><button class="lg" data-lg="en" aria-label="English">EN</button></div>
+
+    <div class="side-foot">
+      <div class="credit-box">
+        <div class="row"><span>Crédits vidéo</span><b><span id="credits-val">120</span> / 150</b></div>
+        <div class="bar"><i id="credits-bar" style="width:80%"></i></div>
+        <button class="btn btn-primary btn-sm btn-block" style="margin-top:11px" onclick="go('billing')">Recharger</button>
+      </div>
+      <div class="user-menu" id="user-menu">
+        <div class="um-pop" id="um-pop">
+          <a href="admin.html">Admin · Revenus</a>
+          <a href="checkout.html?plan=creator">Abonnement &amp; factures</a>
+          <a href="#" onclick="toast('Paramètres du compte — maquette','ok');return false">Mon compte</a>
+          <div class="sep"></div>
+          <button onclick="logout()">Se déconnecter</button>
+        </div>
+        <div class="user" onclick="document.getElementById('um-pop').classList.toggle('open')">
+          <div class="av" id="user-av">CM</div>
+          <div><b id="user-name">Mon compte</b><small id="user-plan">—</small></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- ---------- CREATE ---------- -->
+    <section class="view on" id="view-create">
+      <div class="topbar">
+        <div>
+          <h1>Créer une vidéo</h1>
+          <div class="sub">Décris ton produit, Elie Lumeo Creation s'occupe du reste.</div>
+        </div>
+        <div class="right">
+          <span class="pill" data-api-badge style="font-size:11px;padding:4px 10px">Mode démo local</span>
+          <div class="icon-btn" title="Notifications" onclick="toast('Aucune nouvelle notification','ok')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" stroke-linecap="round"/><path d="M13.7 21a2 2 0 0 1-3.4 0" stroke-linecap="round"/></svg>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="resetAll()">Réinitialiser</button>
+          <button class="btn btn-primary btn-sm" onclick="go('library')">Bibliothèque</button>
+        </div>
+      </div>
+
+      <div class="banner" id="verify-banner" style="display:none">
+        <span class="bi">✉</span>
+        <div>
+          <b>Confirme ton adresse e-mail</b>
+          <small id="verify-mail">Un lien t'a été envoyé.</small>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="resendVerification()">Renvoyer le lien</button>
+        <button class="icon-mini" onclick="document.getElementById('verify-banner').style.display='none'" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="create-grid">
+        <!-- config panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Brief créatif</h3>
+            <span class="tag tag-violet">Étape 1/2</span>
+          </div>
+          <div class="panel-body">
+            <textarea class="prompt" id="prompt" maxlength="600" placeholder="Ex. Une pub pour une gourde isotherme qui garde l'eau glacée 24 h. Cible : sportifs urbains, ton énergique.">Une pub pour une gourde isotherme qui garde l'eau glacée 24 h. Cible : sportifs urbains, ton énergique, ambiance fin de journée en ville.</textarea>
+            <div class="prompt-foot">
+              <span><span id="pcount">160</span> / 600</span>
+              <span style="display:flex;align-items:center;gap:5px;color:#a6f4e8">✦ Amélioration IA dispo</span>
+            </div>
+
+            <div class="chips">
+              <span class="chip" onclick="fillPrompt(0)">Pub produit</span>
+              <span class="chip" onclick="fillPrompt(1)">UGC créateur</span>
+              <span class="chip" onclick="fillPrompt(2)">Promo flash</span>
+              <span class="chip" onclick="fillPrompt(3)">Brand story</span>
+            </div>
+
+            <div class="group-label">Direction artistique</div>
+            <div class="opt-grid" id="styles">
+              <button class="opt on"><span class="sw" style="background:linear-gradient(140deg,#7c5cff,#ff4d9d)"></span>Cinématique</button>
+              <button class="opt"><span class="sw" style="background:linear-gradient(140deg,#ffc457,#ff6b6b)"></span>Golden hour</button>
+              <button class="opt"><span class="sw" style="background:linear-gradient(140deg,#2fe3c9,#146c94)"></span>Néon nocturne</button>
+              <button class="opt"><span class="sw" style="background:linear-gradient(140deg,#a7f3d0,#16a34a)"></span>Organic</button>
+              <button class="opt"><span class="sw" style="background:linear-gradient(140deg,#ffd6a5,#e07a5f)"></span>Rétro 70's</button>
+              <button class="opt"><span class="sw" style="background:linear-gradient(140deg,#ff9ecd,#c084fc)"></span>Pastel</button>
+            </div>
+
+            <div class="group-label">Format</div>
+            <div class="ratio-row" id="ratios">
+              <button class="ratio on" data-r="9:16">9:16<br><span style="font-size:9.5px;opacity:.6">TikTok / Reels</span></button>
+              <button class="ratio" data-r="1:1">1:1<br><span style="font-size:9.5px;opacity:.6">Feed</span></button>
+              <button class="ratio" data-r="16:9">16:9<br><span style="font-size:9.5px;opacity:.6">YouTube</span></button>
+            </div>
+
+            <div class="group-label">Durée</div>
+            <div class="dur-row" id="durs">
+              <button class="dur" data-d="8">8 s</button>
+              <button class="dur on" data-d="15">15 s</button>
+              <button class="dur" data-d="30">30 s</button>
+              <button class="dur" data-d="60">60 s</button>
+            </div>
+
+            <div class="group-label">Voix off</div>
+            <p class="voice-note">Voix de démonstration incluse. Les voix studio (clonables) arrivent avec la clé ElevenLabs.</p>
+            <div class="opt-grid" id="voices">
+              <button class="opt on">🇫🇷 Léa · chaleureuse</button>
+              <button class="opt">🇫🇷 Hugo · énergique</button>
+              <button class="opt">🇬🇧 Maya · confident</button>
+              <button class="opt">Aucune · musique</button>
+            </div>
+
+            <div class="cost-row">
+              <span>Coût estimé du rendu</span>
+              <b><span id="cost">2</span> <span>crédits</span></b>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="gen-btn" onclick="generate()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg>
+              Générer la vidéo
+            </button>
+            <p style="text-align:center;font-size:11px;color:var(--muted-2);margin-top:10px">Rendu moyen : 74 s · Mode démo simulé</p>
+          </div>
+        </div>
+
+        <!-- preview panel -->
+        <div class="panel" style="position:sticky;top:22px">
+          <div class="panel-head">
+            <h3>Aperçu du rendu</h3>
+            <span class="tag tag-aqua" id="stage-tag">Prêt</span>
+            <span class="pill" style="margin-left:auto;padding:3px 9px;font-size:11px" id="stage-fmt">9:16 · 1080p</span>
+          </div>
+          <div class="panel-body">
+            <div class="stage" id="stage">
+              <div class="stage-canvas-wrap"><canvas id="cv" width="960" height="540"></canvas></div>
+              <div class="stage-inner" id="stage-empty">
+                <div class="stage-empty">
+                  <div class="big-ic">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9bbff" stroke-width="1.7"><path d="m10 8 6 4-6 4V8Z" fill="#c9bbff" stroke="none"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+                  </div>
+                  Ton aperçu apparaîtra ici.<br>Écris un brief et lance la génération.
+                </div>
+              </div>
+              <div class="stage-hud" id="stage-hud" style="display:none">
+                <button class="play-btn" onclick="togglePlay()" id="play-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 11 7-11 7V5Z"/></svg>
+                </button>
+                <div class="scrub" id="scrub" onclick="seek(event)"><i id="scrub-fill"></i></div>
+                <span class="time" id="time">0:00 / 0:15</span>
+              </div>
+            </div>
+
+            <div class="stage-tools">
+              <button class="btn btn-ghost btn-sm" onclick="toast('Variante générée (démo)','ok')">↻ Variante</button>
+              <button class="btn btn-ghost btn-sm" onclick="toast('Téléchargement simulé — branche une API de rendu','warn')">↓ Exporter</button>
+              <button class="btn btn-primary btn-sm" onclick="publish()">↗ Publier</button>
+            </div>
+
+            <div class="group-label" style="margin-bottom:10px">Storyboard généré</div>
+            <div class="sb-strip" id="sb-strip">
+              <div class="sb-card"><div class="thumb" style="background:linear-gradient(140deg,#3b2470,#1a1132)"></div><b>01 · Hook</b>Zoom produit</div>
+              <div class="sb-card"><div class="thumb" style="background:linear-gradient(140deg,#12233a,#2b5f7a)"></div><b>02 · Problème</b>Plan large</div>
+              <div class="sb-card"><div class="thumb" style="background:linear-gradient(140deg,#6ee7b7,#163a2f)"></div><b>03 · Preuve</b>Macro</div>
+              <div class="sb-card"><div class="thumb" style="background:linear-gradient(140deg,#ff4d9d,#4b1f6b)"></div><b>04 · CTA</b>Packshot</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- LIBRARY ---------- -->
+    <section class="view" id="view-library">
+      <div class="topbar">
+        <div><h1>Bibliothèque</h1><div class="sub">Toutes tes vidéos générées, prêtes à publier.</div></div>
+        <div class="right"><button class="btn btn-primary btn-sm" onclick="go('create')">+ Nouvelle vidéo</button></div>
+      </div>
+      <div class="lib-head">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6f6a86" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+          <input placeholder="Rechercher une vidéo, une marque, un style…" id="lib-search" oninput="renderLibrary()">
+        </div>
+        <button class="btn btn-ghost btn-sm">Tous les formats</button>
+        <button class="btn btn-ghost btn-sm">Plus récentes</button>
+      </div>
+      <div class="lib-grid" id="lib-grid"></div>
+    </section>
+
+    <!-- ---------- TEMPLATES ---------- -->
+    <section class="view" id="view-templates">
+      <div class="topbar">
+        <div><h1>Templates</h1><div class="sub">Des structures validées. Un clic pour les charger dans le studio.</div></div>
+      </div>
+      <div class="tpl-grid" id="tpl-grid"></div>
+    </section>
+
+
+    <!-- ---------- PUBLISH ---------- -->
+    <section class="view" id="view-publish">
+      <div class="topbar">
+        <div><h1>Publications</h1><div class="sub">Connecte tes comptes, planifie et publie tes vidéos.</div></div>
+        <div class="right"><button class="btn btn-primary btn-sm" onclick="openPublish()">+ Publier une vidéo</button></div>
+      </div>
+
+      <div class="acct-grid" id="acct-grid"></div>
+
+      <div class="two-col">
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>File de publication</h3><span class="tag tag-violet" id="queue-count">0 en attente</span></div>
+            <div class="panel-body" style="padding:14px">
+              <div class="queue" id="queue"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Historique</h3><span class="tag tag-aqua" style="margin-left:auto">7 jours</span></div>
+            <div class="panel-body" style="padding:8px 12px">
+              <table class="tbl">
+                <thead><tr><th>Vidéo</th><th>Comptes</th><th>Publié le</th><th>Vues</th><th>Statut</th></tr></thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-head"><h3>Calendrier</h3><span class="tag tag-aqua" style="margin-left:auto">Déc. 2026</span></div>
+            <div class="panel-body">
+              <div class="cal-strip">
+                <span class="cal-day">L</span><span class="cal-day">M</span><span class="cal-day">M</span>
+                <span class="cal-day">J</span><span class="cal-day">V</span><span class="cal-day">S</span><span class="cal-day">D</span>
+              </div>
+              <div class="cal-strip" id="cal"></div>
+              <p style="font-size:11.5px;color:var(--muted-2);margin-top:12px;display:flex;align-items:center;gap:7px">
+                <span style="width:7px;height:7px;border-radius:50%;background:var(--pink);display:block"></span>
+                Une publication planifiée ce jour-là
+              </p>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;border-color:rgba(47,227,201,.28);background:linear-gradient(165deg,rgba(47,227,201,.07),rgba(255,255,255,.015))">
+            <div class="panel-head"><h3>Meilleurs créneaux</h3></div>
+            <div class="panel-body" style="padding:8px 12px">
+              <table class="tbl">
+                <thead><tr><th>Réseau</th><th>Créneau</th><th>Gain</th></tr></thead>
+                <tbody>
+                  <tr><td><b>TikTok</b></td><td>18 h – 20 h</td><td style="color:#7ff0e0;font-weight:600">+34 %</td></tr>
+                  <tr><td><b>Instagram</b></td><td>12 h – 13 h</td><td style="color:#7ff0e0;font-weight:600">+21 %</td></tr>
+                  <tr><td><b>YouTube</b></td><td>17 h – 19 h</td><td style="color:#7ff0e0;font-weight:600">+12 %</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h3>Légende générée</h3></div>
+            <div class="panel-body">
+              <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px">Elie Lumeo Creation écrit aussi la légende, les hashtags et les mentions produits pour chaque réseau.</p>
+              <button class="btn btn-ghost btn-sm btn-block" onclick="toast('Légende générée : 3 variantes proposées','ok')">Générer une légende</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- ANALYTICS ---------- -->
+    <section class="view" id="view-analytics">
+      <div class="topbar">
+        <div><h1>Performance</h1><div class="sub">Ce que tes vidéos rapportent réellement.</div></div>
+        <div class="right"><button class="btn btn-ghost btn-sm">30 derniers jours</button></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="k">Vidéos générées</div><div class="v" id="a-videos">38</div><div class="d">↑ 22 % vs. mois dernier</div></div>
+        <div class="stat"><div class="k">Vues cumulées</div><div class="v" id="a-views">482 k</div><div class="d">↑ 61 % vs. mois dernier</div></div>
+        <div class="stat"><div class="k">ROAS moyen</div><div class="v" id="a-roas">3,1×</div><div class="d">↑ 0,4 pt</div></div>
+        <div class="stat"><div class="k">Coût / acquisition</div><div class="v" id="a-cpa">8,40 €</div><div class="d down">↓ −12 % (bon signe)</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Vues &amp; conversions par jour</h3><span class="tag tag-aqua" style="margin-left:auto">30 j</span></div>
+        <div class="chart-wrap">
+          <canvas id="chart" height="220"></canvas>
+          <div class="legend">
+            <span><i style="background:#7c5cff"></i>Vues (k)</span>
+            <span><i style="background:#2fe3c9"></i>Conversions</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <div class="panel-head"><h3>Top créations</h3></div>
+        <div class="panel-body" style="padding:8px 12px">
+          <table class="tbl">
+            <thead><tr><th>Vidéo</th><th>Vues</th><th>CTR</th><th>ROAS</th></tr></thead>
+            <tbody id="top-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- BILLING ---------- -->
+    <section class="view" id="view-billing">
+      <div class="topbar">
+        <div><h1>Abonnement &amp; crédits</h1><div class="sub">Gère ton plan, ta facturation et ton programme d'affiliation.</div></div>
+      </div>
+      <div class="bill-grid">
+        <div>
+          <div class="plan-current">
+            <div class="top">
+              <div>
+                <h3>Creator</h3>
+                <p>Renouvellement le 12 janvier 2027</p>
+              </div>
+              <div class="amt"><b>29 €</b><small>/ mois</small></div>
+            </div>
+            <div class="usage">
+              <div class="row"><span>Crédits vidéo</span><b><span id="bill-credits">120</span> / <span id="bill-quota">150</span> utilisés</b></div>
+              <div class="bar"><i id="bill-bar" style="width:60%"></i></div>
+            </div>
+            <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap">
+              <a href="checkout.html?plan=creator" class="btn btn-primary btn-sm">Recharger / changer de plan</a>
+              <a href="checkout.html?plan=studio" class="btn btn-ghost btn-sm">Passer à Studio</a>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px">
+            <div class="panel-head"><h3>Moyen de paiement</h3></div>
+            <div class="panel-body">
+              <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">
+                Ta carte et tes coordonnées de facturation sont gérées par Stripe.
+                Aucun numéro de carte n'est stocké sur ce site.
+              </p>
+              <button class="btn btn-ghost btn-sm btn-block" onclick="openBillingPortal()">
+                Gérer ma carte et mes factures
+              </button>
+              <p id="portal-msg" style="font-size:11.5px;color:var(--muted-2);margin:10px 0 0"></p>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px">
+            <div class="panel-head"><h3>Factures</h3><span class="tag tag-aqua" style="margin-left:auto">Toutes payées</span></div>
+            <div class="panel-body" id="invoices"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel" style="border-color:rgba(47,227,201,.28);background:linear-gradient(165deg,rgba(47,227,201,.08),rgba(255,255,255,.015))">
+            <div class="panel-head"><h3>Programme d'affiliation</h3><span class="tag" style="margin-left:auto">Non activé</span></div>
+            <div class="panel-body">
+              <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Programme non raccordé : aucun gain ni filleul vérifié disponible.</p>
+              <div class="stat-grid" style="grid-template-columns:1fr 1fr;margin-bottom:14px;gap:10px">
+                <div class="stat" style="padding:13px"><div class="k">Filleuls actifs</div><div class="v" style="font-size:20px">—</div></div>
+                <div class="stat" style="padding:13px"><div class="k">Gains / mois</div><div class="v" style="font-size:20px;color:#7ff0e0">—</div></div>
+              </div>
+              <div class="field" style="margin:0">
+                <label>Ton lien</label>
+                <div style="display:flex;gap:7px">
+                  <input value="Lien de parrainage indisponible" readonly style="font-size:12.5px">
+                  <button class="btn btn-ghost btn-sm" disabled title="Programme non raccordé">Indisponible</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px">
+            <div class="panel-head"><h3>Besoin de volume ?</h3></div>
+            <div class="panel-body">
+              <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Pack 500 crédits, accès API et rendu prioritaire. Facturé en une fois.</p>
+              <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:14px">
+                <b style="font-size:28px;letter-spacing:-.04em">59 €</b>
+                <small style="color:var(--muted-2);font-size:12px">soit 0,12 € / vidéo</small>
+              </div>
+              <a href="checkout.html?plan=creator&amp;promo=LUMEO20" class="btn btn-primary btn-sm btn-block">Acheter le pack</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- SETTINGS ---------- -->
+    <section class="view" id="view-settings">
+      <div class="topbar">
+        <div><h1>Paramètres</h1><div class="sub">Identité de marque, équipe et préférences de rendu.</div></div>
+      </div>
+      <div class="set-block">
+        <h4>Identité de marque</h4>
+        <p>Applique automatiquement ton logo, tes couleurs et ta typographie à chaque rendu.</p>
+        <div class="set-row"><div class="l"><b>Logo</b><small>PNG ou SVG, fond transparent</small></div><button class="btn btn-ghost btn-sm" onclick="toast('Upload simulé','warn')">Importer</button></div>
+        <div class="set-row"><div class="l"><b>Couleur principale</b><small>Utilisée pour les CTA et sous-titres</small></div><span style="display:block;width:26px;height:26px;border-radius:8px;background:linear-gradient(120deg,#7c5cff,#ff4d9d)"></span></div>
+        <div class="set-row"><div class="l"><b>Verrouiller le style</b><small>Garder la même DA sur toute une campagne</small></div><button class="switch on" onclick="this.classList.toggle('on')"><i></i></button></div>
+      </div>
+      <div class="set-block">
+        <h4>Notifications</h4>
+        <p>Reçois une alerte dès qu'un rendu est terminé.</p>
+        <div class="set-row"><div class="l"><b>E-mail</b><small id="notification-account-email">Chargement du compte…</small></div><button class="switch on" onclick="this.classList.toggle('on')"><i></i></button></div>
+        <div class="set-row"><div class="l"><b>Notification dans l'app</b></div><button class="switch on" onclick="this.classList.toggle('on')"><i></i></button></div>
+        <div class="set-row"><div class="l"><b>Rapport hebdomadaire de performance</b></div><button class="switch" onclick="this.classList.toggle('on')"><i></i></button></div>
+      </div>
+      <div class="set-block">
+        <h4>Intégration API</h4>
+        <p>Génère des vidéos depuis ton propre back-office.</p>
+        <div class="field" style="margin:0"><label>Clé API</label><div style="display:flex;gap:7px"><input value="sk_live_••••••••••••••••8f2c" readonly><button class="btn btn-ghost btn-sm" onclick="toast('Clé copiée','ok')">Copier</button></div></div>
+      </div>
+      <div class="set-block" style="border-color:rgba(255,93,125,.3);background:rgba(255,93,125,.05)">
+        <h4>Zone sensible</h4>
+        <p>La suppression du compte est définitive.</p>
+        <div class="set-row" style="border:0"><div class="l"><b>Supprimer mon compte</b><small>Toutes les vidéos seront effacées</small></div><button class="btn btn-ghost btn-sm" onclick="toast('Action désactivée en démo','warn')">Supprimer</button></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+
+<!-- ================= MODAL PUBLICATION ================= -->
+<div class="modal-host" id="pub-modal">
+  <div class="modal-bg" onclick="closePublish()"></div>
+  <div class="modal pub-modal">
+    <button class="modal-close" onclick="closePublish()">✕</button>
+    <h3>Publier une vidéo</h3>
+    <p class="sub">Choisis la vidéo, les comptes et le créneau. Tout part en un clic.</p>
+
+    <div id="pub-chosen"></div>
+
+    <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px">Comptes de destination</label>
+    <div class="acct-pick" id="pub-accounts"></div>
+
+    <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:8px">Quand publier ?</label>
+    <div class="pub-timing" id="pub-timing">
+      <button class="on" data-t="now">Maintenant</button>
+      <button data-t="evening">Ce soir 19 h</button>
+      <button data-t="tomorrow">Demain 12 h</button>
+    </div>
+
+    <div class="field" style="margin-bottom:14px">
+      <label>Légende (auto-générée)</label>
+      <textarea id="pub-caption" style="width:100%;min-height:66px;padding:11px 13px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--txt);font-size:13px;outline:none;resize:vertical">Cette gourde garde ton eau glacée 24 h 🧊 #hydratation #sport #techtok</textarea>
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="confirmPublish()">Publier maintenant</button>
+    <p style="text-align:center;font-size:11px;color:var(--muted-2);margin-top:10px">Mode démo : simulation d'API TikTok / Meta / YouTube.</p>
+  </div>
+</div>
+
+<div class="toast-host" id="toasts"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/api.js"></script>
+<script src="js/authguard.js"></script>
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const email = document.getElementById('notification-account-email');
+  try {
+    const me = window.LumeoApi ? await window.LumeoApi.me() : null;
+    email.textContent = me && me.email ? me.email : 'Compte non identifié';
+  } catch (_) {
+    email.textContent = 'Compte indisponible — reconnecte-toi';
+  }
+});
+</script>
+</body>
+</html>
